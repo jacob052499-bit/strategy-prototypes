@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>ATELIER NOIR // 02 — 鍛造碳纖與香檳鈦金高訂版</title>
+  <style>
+    :root {
+      --bg: #070606;
+      --gold: #d6b36a;
+      --gold-soft: #f3dfb0;
+      --gold-dim: rgba(214, 179, 106, 0.24);
+      --ivory: #f5f3ef;
+      --muted: #9a958d;
+      --border: rgba(214, 179, 106, 0.22);
+      --border-subtle: rgba(255, 255, 255, 0.08);
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-serif: "Playfair Display", Georgia, "Noto Serif TC", serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--ivory);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Forged Carbon Dark Silk Texture */
+    .forged-silk {
+      background-color: #070606;
+      background-image:
+        radial-gradient(circle at 75% 15%, rgba(214, 179, 106, 0.075), transparent 50%),
+        repeating-linear-gradient(60deg, rgba(255,255,255,0.012) 0 2px, transparent 2px 8px),
+        repeating-linear-gradient(-60deg, rgba(255,255,255,0.010) 0 2px, transparent 2px 8px);
+    }
+
+    .atelier-card {
+      background:
+        linear-gradient(150deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.008) 42%, rgba(0,0,0,0.55) 100%),
+        #0d0c0c;
+      border: 1px solid var(--border-subtle);
+      border-radius: 18px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 0 24px 55px rgba(0,0,0,0.75);
+      overflow: hidden;
+      transition: border-color 0.3s ease;
+    }
+    .atelier-card:hover { border-color: var(--border); }
+    .gold-grad {
+      background: linear-gradient(135deg, #fbf0d3 0%, #d6b36a 52%, #8c6d32 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ================= INTRO: WATCHMAKER BEZEL ================= */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #050404;
+      display: flex; align-items: center; justify-content: center;
+      transition: clip-path 0.9s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease;
+      clip-path: circle(140% at 50% 50%);
+    }
+    #intro.closed { clip-path: circle(0% at 50% 50%); opacity: 0; pointer-events: none; }
+    .bezel-ring {
+      position: absolute; width: min(76vw, 420px); height: min(76vw, 420px);
+      border-radius: 50%;
+      border: 1px solid rgba(214, 179, 106, 0.35);
+      animation: spinSlow 9s linear infinite;
+    }
+    .bezel-ring::before {
+      content: ""; position: absolute; inset: 18px; border-radius: 50%;
+      border: 1px dashed rgba(214, 179, 106, 0.25);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* ================= HEADER ================= */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(7, 6, 6, 0.78); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(214, 179, 106, 0.14);
+    }
+    .nav-bar {
+      max-width: 1320px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .nav-menu { display: flex; gap: 24px; }
+    .nav-lnk {
+      background: none; border: none; color: var(--muted);
+      font-size: 13px; letter-spacing: 0.08em; cursor: pointer;
+      padding: 6px 0; position: relative; transition: color 0.25s;
+    }
+    .nav-lnk:hover, .nav-lnk.active { color: var(--gold-soft); }
+    .nav-lnk.active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -2px; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+
+    .btn {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(214, 179, 106, 0.36);
+      color: var(--ivory); padding: 10px 20px; border-radius: 999px;
+      font-size: 12px; letter-spacing: 0.08em; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 8px; transition: all 0.25s;
+    }
+    .btn:hover { background: rgba(214, 179, 106, 0.12); border-color: var(--gold); }
+    .btn-gold {
+      background: linear-gradient(135deg, #f3dfb0, #c49b4b);
+      color: #090806; font-weight: 700; border: none;
+    }
+
+    .mobile-dock {
+      display: none; position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 150;
+      background: rgba(12, 11, 10, 0.92); backdrop-filter: blur(20px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 6px; grid-template-columns: repeat(5, 1fr);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 2px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    }
+    .dock-btn.active { background: rgba(214,179,106,0.16); color: var(--gold-soft); font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .nav-menu, .hide-sm { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 84px; }
+      .nav-bar { padding: 12px 16px; }
+    }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 34px 24px 64px; }
+    @media (max-width: 768px) { main { padding: 20px 16px 48px; } }
+
+    .view { display: none; animation: fadeIn 0.45s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .pad { padding: clamp(22px, 3.5vw, 38px); }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.24em; color: var(--gold); text-transform: uppercase; }
+    .serif-h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.2rem, 5vw, 4.1rem);
+      font-weight: 600; line-height: 1.12; margin: 16px 0 20px;
+    }
+
+    .halo-box {
+      width: 100%; height: 340px; border-radius: 16px;
+      background: radial-gradient(circle at center, #18140f, #060505);
+      border: 1px solid rgba(214,179,106,0.16);
+      position: relative; overflow: hidden; cursor: pointer;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Interactive Before/After Comparison Slider */
+    .compare-wrap {
+      position: relative; height: 340px; border-radius: 18px; overflow: hidden;
+      border: 1px solid var(--border); user-select: none; touch-action: none;
+    }
+    .compare-side {
+      position: absolute; inset: 0; padding: clamp(22px, 4vw, 44px);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .compare-left { background: linear-gradient(135deg, #161412, #090808); }
+    .compare-right {
+      background: linear-gradient(135deg, #1f1a12, #0d0b08);
+      clip-path: inset(0 0 0 50%);
+    }
+    .compare-divider {
+      position: absolute; top: 0; bottom: 0; left: 50%; width: 2px;
+      background: var(--gold); cursor: ew-resize; z-index: 5;
+      box-shadow: 0 0 20px rgba(214,179,106,0.6);
+    }
+    .compare-handle {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 42px; height: 42px; border-radius: 50%;
+      background: linear-gradient(135deg, #f3dfb0, #b88c3b);
+      color: #090806; display: grid; place-items: center; font-weight: 800; font-size: 13px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.7);
+    }
+
+    /* Slide-over Dossier Drawer */
+    .drawer-bg {
+      position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.76); backdrop-filter: blur(10px);
+      display: none; justify-content: flex-end;
+    }
+    .drawer-bg.open { display: flex; }
+    .drawer-panel {
+      width: min(460px, 100%); height: 100%; background: #0c0b0b;
+      border-left: 1px solid var(--border); padding: 32px 26px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    footer {
+      max-width: 1320px; margin: 0 auto; padding: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body class="forged-silk">
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="bezel-ring"></div>
+    <div style="text-align:center;position:relative;z-index:2;padding:24px;">
+      <div class="eyebrow" style="margin-bottom:12px;">EDITION 02 // HIGH-CRAFT AUTOMATION</div>
+      <div class="serif-h1 gold-grad" style="margin:0;letter-spacing:0.14em;">ATELIER NOIR</div>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:0.25em;margin-top:12px;">FORGED CARBON &amp; CHAMPAGNE TITANIUM</p>
+      <button class="btn" onclick="closeIntro()" style="margin-top:26px;">ENTER ATELIER</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span class="gold-grad" style="font-family:var(--font-serif);font-size:18px;font-weight:700;letter-spacing:0.14em;">ATELIER NOIR</span>
+      </div>
+
+      <nav class="nav-menu">
+        <button class="nav-lnk active" data-v="atelier">高訂首頁</button>
+        <button class="nav-lnk" data-v="collection">策略典藏</button>
+        <button class="nav-lnk" data-v="compare">手動 vs 自動</button>
+        <button class="nav-lnk" data-v="bespoke">尊榮訂製</button>
+        <button class="nav-lnk" data-v="concierge">預約開通</button>
+      </nav>
+
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="openIntro()">▶ 重播過場</button>
+        <a href="index.html" class="btn">◫ 總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: ATELIER -->
+    <section id="v-atelier" class="view active">
+      <div class="atelier-card pad" style="margin-bottom:24px;">
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div class="eyebrow">BLACK BADGE EDITION</div>
+            <h1 class="serif-h1 gold-grad">如高級製錶般，<br>雕塑每一次進出場。</h1>
+            <p style="font-size:15px;color:var(--muted);line-height:1.85;margin-bottom:28px;">
+              捨棄雜亂的圖表與噪音，只留下經過千錘百鍊的紀律邏輯。讓您的策略軟體像機械機芯一樣，靜謐、穩定、永不疲倦地運行。
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-gold" onclick="goV('collection')">瀏覽典藏系列 →</button>
+              <button class="btn" onclick="goV('compare')">體驗互動對比</button>
+            </div>
+          </div>
+
+          <div class="halo-box" id="halo-box">
+            <canvas id="halo-canvas"></canvas>
+            <div style="position:absolute;bottom:14px;left:18px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--gold);">
+              INTERACTIVE CHAMPAGNE ORBIT // TOUCH OR MOVE
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="atelier-card pad">
+          <div class="eyebrow">CRAFTSMANSHIP</div>
+          <h3 style="margin:12px 0 8px;font-size:1.25rem;">極簡無干擾</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">安裝即用，所有複雜風控皆封裝於核心內部，告別盯盤焦慮。</p>
+        </div>
+        <div class="atelier-card pad">
+          <div class="eyebrow">DISCIPLINE</div>
+          <h3 style="margin:12px 0 8px;font-size:1.25rem;">鋼鐵般紀律</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">不猶豫、不凹單、不追高，每筆決策嚴格遵守預設規則。</p>
+        </div>
+        <div class="atelier-card pad">
+          <div class="eyebrow">AUTONOMY</div>
+          <h3 style="margin:12px 0 8px;font-size:1.25rem;">全自動授權</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;">訂閱即時發碼、自助換綁帳號與跨裝置通知一氣呵成。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: COLLECTION -->
+    <section id="v-collection" class="view">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px;">
+        <div>
+          <div class="eyebrow">CURATED COLLECTION</div>
+          <h2 class="gold-grad" style="font-family:var(--font-serif);font-size:2rem;margin-top:6px;">精選策略典藏系列</h2>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="col-filters">
+          <button class="btn btn-gold" data-cat="all">全部典藏</button>
+          <button class="btn" data-cat="swing">波段趨勢</button>
+          <button class="btn" data-cat="intraday">日內節奏</button>
+        </div>
+      </div>
+      <div class="grid-3" id="col-grid"></div>
+    </section>
+
+    <!-- VIEW 3: BEFORE / AFTER SLIDER -->
+    <section id="v-compare" class="view">
+      <div class="atelier-card pad">
+        <div class="eyebrow" style="margin-bottom:8px;">INTERACTIVE COMPARISON</div>
+        <h2 class="gold-grad" style="font-family:var(--font-serif);font-size:1.9rem;margin-bottom:10px;">拖曳金色滑桿：比較手動盯盤與自動系統</h2>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:22px;">左右滑動或點擊比較兩種截然不同的交易日常。</p>
+
+        <div class="compare-wrap" id="compare-wrap">
+          <div class="compare-side compare-left">
+            <div class="eyebrow" style="color:#a1a1aa;">MANUAL TRADING</div>
+            <h3 style="font-size:clamp(1.4rem,3vw,2.1rem);margin:10px 0 14px;color:#a1a1aa;">情緒耗損與熬夜盯盤</h3>
+            <p style="max-width:340px;font-size:14px;color:#71717a;line-height:1.8;">
+              ・深夜不敢入睡，深怕錯過關鍵行情<br>
+              ・止損猶豫不決，小虧演變成重傷<br>
+              ・獲利過早離場，錯失整段趨勢
+            </p>
+          </div>
+          <div class="compare-side compare-right" id="compare-right">
+            <div class="eyebrow" style="text-align:right;">ATELIER AUTOMATION</div>
+            <h3 class="gold-grad" style="font-size:clamp(1.4rem,3vw,2.1rem);margin:10px 0 14px;text-align:right;">優雅從容的精準執行</h3>
+            <p style="max-width:360px;margin-left:auto;text-align:right;font-size:14px;color:#e7e5e4;line-height:1.8;">
+              ・雲端 24 小時全自動捕捉進場機會<br>
+              ・固定風險上限，進場即鎖定防禦線<br>
+              ・手機即時推播，生活與交易互不干擾
+            </p>
+          </div>
+          <div class="compare-divider" id="compare-div">
+            <div class="compare-handle">⇄</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: BESPOKE CONFIGURATOR -->
+    <section id="v-bespoke" class="view">
+      <div class="grid-2" style="align-items:center;">
+        <div class="atelier-card pad">
+          <div class="eyebrow">BESPOKE TIER</div>
+          <h2 class="gold-grad" style="font-family:var(--font-serif);font-size:1.9rem;margin:8px 0 20px;">專屬會員等級配置</h2>
+          <div style="display:flex;flex-direction:column;gap:12px;" id="tier-list">
+            <div class="atelier-card pad" style="padding:18px;cursor:pointer;border-color:var(--gold);" onclick="pickTier('BLACK EDITION', '$168 / 月', '單帳號授權 + 雲端通知', this)">
+              <div style="display:flex;justify-content:space-between;"><strong>BLACK EDITION</strong><span class="gold-grad">$168/mo</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">單一主力帳號，適合個人高效率配置</div>
+            </div>
+            <div class="atelier-card pad" style="padding:18px;cursor:pointer;" onclick="pickTier('SOVEREIGN SUITE', '$368 / 月', '3 帳號授權 + 全系列策略解鎖', this)">
+              <div style="display:flex;justify-content:space-between;"><strong>SOVEREIGN SUITE</strong><span class="gold-grad">$368/mo</span></div>
+              <div style="font-size:12px;color:var(--muted);margin-top:4px;">多帳號並行運作，含專屬優先版本推播</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="atelier-card pad" style="background:linear-gradient(135deg,#181510,#080706);border:1px solid var(--border);min-height:280px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="eyebrow">ENGRAVED PASS PREVIEW</span>
+            <span style="font-size:11px;color:var(--muted);">NOIR SERIES</span>
+          </div>
+          <div>
+            <div id="bespoke-name" class="gold-grad" style="font-family:var(--font-serif);font-size:2rem;font-weight:700;">BLACK EDITION</div>
+            <div id="bespoke-desc" style="font-size:13px;color:var(--muted);margin-top:6px;">單帳號授權 + 雲端通知</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(214,179,106,0.2);padding-top:16px;">
+            <span id="bespoke-price" class="gold-grad" style="font-size:1.5rem;font-weight:700;">$168 / 月</span>
+            <button class="btn btn-gold" onclick="goV('concierge')">前往開通 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: CONCIERGE -->
+    <section id="v-concierge" class="view">
+      <div class="atelier-card pad" style="max-width:620px;margin:0 auto;">
+        <div class="eyebrow">PRIVATE CONCIERGE</div>
+        <h2 class="gold-grad" style="font-family:var(--font-serif);font-size:1.9rem;margin:8px 0 14px;">預約並體驗自動開通</h2>
+        <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">
+          輸入您欲接收授權金鑰的信箱，模擬體驗自動化開通流程。
+        </p>
+        <input id="v2-mail" type="email" placeholder="your@email.com"
+          style="width:100%;padding:13px 16px;border-radius:10px;background:#060505;border:1px solid var(--border);color:#fff;margin-bottom:14px;" />
+        <button class="btn btn-gold" style="width:100%;justify-content:center;padding:14px;" onclick="activateV2()">立即發送模擬授權邀請</button>
+        <div id="v2-out" style="margin-top:14px;font-size:13px;color:var(--gold-soft);"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© ATELIER NOIR — EDITION 02</span>
+    <span>歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。</span>
+  </footer>
+
+  <!-- MOBILE DOCK -->
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-v="atelier">首頁</button>
+    <button class="dock-btn" data-v="collection">典藏</button>
+    <button class="dock-btn" data-v="compare">對比</button>
+    <button class="dock-btn" data-v="bespoke">訂製</button>
+    <button class="dock-btn" data-v="concierge">開通</button>
+  </nav>
+
+  <!-- DOSSIER DRAWER -->
+  <div class="drawer-bg" id="drawer" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="drawer-panel">
+      <div>
+        <div class="eyebrow" id="dr-tag">EDITION DOSSIER</div>
+        <h3 class="gold-grad" style="font-family:var(--font-serif);font-size:1.9rem;margin:10px 0 14px;" id="dr-title">CHRONO TREND</h3>
+        <p id="dr-body" style="font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:24px;"></p>
+        <div style="border-top:1px solid var(--border-subtle);padding-top:16px;font-size:13px;line-height:2;color:#e7e5e4;" id="dr-specs"></div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:24px;">
+        <button class="btn btn-gold" style="flex:1;justify-content:center;" onclick="document.getElementById('drawer').classList.remove('open');goV('bespoke')">選擇此配置</button>
+        <button class="btn" onclick="document.getElementById('drawer').classList.remove('open')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const intro = document.getElementById('intro');
+    let iTimer = null;
+    function openIntro() {
+      intro.classList.remove('closed');
+      clearTimeout(iTimer);
+      iTimer = setTimeout(closeIntro, 1900);
+    }
+    function closeIntro() { clearTimeout(iTimer); intro.classList.add('closed'); }
+    openIntro();
+
+    function goV(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('v-' + id).classList.add('active');
+      document.querySelectorAll('[data-v]').forEach(b => b.classList.toggle('active', b.dataset.v === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(resizeHalo, 50);
+    }
+    document.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => goV(b.dataset.v)));
+
+    // Champagne Halo Orbital Canvas
+    const hc = document.getElementById('halo-canvas');
+    const hctx = hc.getContext('2d');
+    let hMouse = { x: 0.5, y: 0.5 }, ht = 0;
+    function resizeHalo() {
+      const box = document.getElementById('halo-box');
+      if (!box || !box.clientWidth) return;
+      const dpr = window.devicePixelRatio || 1;
+      hc.width = box.clientWidth * dpr; hc.height = box.clientHeight * dpr;
+      hctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    document.getElementById('halo-box').addEventListener('pointermove', e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      hMouse.x = (e.clientX - r.left) / r.width;
+      hMouse.y = (e.clientY - r.top) / r.height;
+    });
+    function animHalo() {
+      const w = hc.clientWidth, h = hc.clientHeight;
+      if (w > 0) {
+        hctx.clearRect(0, 0, w, h);
+        const cx = w * (0.35 + hMouse.x * 0.3), cy = h * (0.35 + hMouse.y * 0.3);
+        for (let r = 1; r <= 6; r++) {
+          hctx.beginPath();
+          hctx.ellipse(cx, cy, r * 26, r * 14, ht * 0.008 + r * 0.35, 0, Math.PI * 2);
+          hctx.strokeStyle = `rgba(214, 179, 106, ${0.42 - r * 0.055})`;
+          hctx.lineWidth = r === 2 ? 1.8 : 1;
+          hctx.stroke();
+        }
+      }
+      ht++;
+      requestAnimationFrame(animHalo);
+    }
+    resizeHalo(); animHalo();
+    window.addEventListener('resize', resizeHalo);
+
+    // Collection cards + Drawer
+    const items = [
+      { cat: 'swing', tag: 'SWING SERIES', title: 'CHRONO TREND', price: '$168 / mo', body: '針對中長線波段行情打造的旗艦核心，具備極低交易頻率與高風報比設計，讓生活節奏完全不受干擾。', specs: '・運行節奏：波段持倉<br>・支援載體：MT5 / TradingView<br>・風控核心：內建動態移動保護' },
+      { cat: 'intraday', tag: 'INTRADAY SERIES', title: 'NOIR PULSE', price: '$198 / mo', body: '專注歐美主要交易時段的日內結構突破模組，當市場出現明顯方向動能時迅速跟進並於收盤前妥善結算。', specs: '・運行節奏：日內當沖<br>・支援載體：MT5 / 雲端訊號<br>・風控核心：每日最大回撤鎖定' },
+      { cat: 'swing', tag: 'PORTFOLIO SERIES', title: 'SOVEREIGN BALANCE', price: '$268 / mo', body: '雙向平衡配置引擎，同時兼顧順勢追蹤與回檔承接，呈現如絲綢般平順的長線運作體驗。', specs: '・運行節奏：全天候雙向<br>・支援載體：多帳號授權<br>・風控核心：跨商品分散控制' }
+    ];
+    function renderCol(cat = 'all') {
+      document.getElementById('col-grid').innerHTML = items.filter(x => cat === 'all' || x.cat === cat).map((x, i) => `
+        <div class="atelier-card pad" style="cursor:pointer;" onclick="openDrawer(${items.indexOf(x)})">
+          <div class="eyebrow">${x.tag}</div>
+          <h3 class="gold-grad" style="font-family:var(--font-serif);font-size:1.5rem;margin:12px 0;">${x.title}</h3>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:18px;">${x.body}</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:700;color:var(--gold-soft);">${x.price}</span>
+            <span style="font-size:12px;color:var(--ivory);">檢視規格 →</span>
+          </div>
+        </div>
+      `).join('');
+    }
+    document.querySelectorAll('#col-filters button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#col-filters button').forEach(x => x.classList.remove('btn-gold'));
+      b.classList.add('btn-gold');
+      renderCol(b.dataset.cat);
+    }));
+    function openDrawer(idx) {
+      const it = items[idx];
+      document.getElementById('dr-tag').textContent = it.tag;
+      document.getElementById('dr-title').textContent = it.title;
+      document.getElementById('dr-body').textContent = it.body;
+      document.getElementById('dr-specs').innerHTML = it.specs;
+      document.getElementById('drawer').classList.add('open');
+    }
+    renderCol();
+
+    // Before / After Draggable Divider
+    const wrap = document.getElementById('compare-wrap');
+    const rightEl = document.getElementById('compare-right');
+    const divEl = document.getElementById('compare-div');
+    let sliding = false;
+    function setSplit(clientX) {
+      const r = wrap.getBoundingClientRect();
+      const pct = Math.max(8, Math.min(92, ((clientX - r.left) / r.width) * 100));
+      rightEl.style.clipPath = `inset(0 0 0 ${pct}%)`;
+      divEl.style.left = pct + '%';
+    }
+    wrap.addEventListener('pointerdown', e => { sliding = true; setSplit(e.clientX); });
+    window.addEventListener('pointerup', () => sliding = false);
+    window.addEventListener('pointermove', e => { if (sliding) setSplit(e.clientX); });
+
+    // Bespoke Tier
+    function pickTier(name, price, desc, el) {
+      document.querySelectorAll('#tier-list .atelier-card').forEach(c => c.style.borderColor = 'rgba(255,255,255,0.08)');
+      el.style.borderColor = 'var(--gold)';
+      document.getElementById('bespoke-name').textContent = name;
+      document.getElementById('bespoke-price').textContent = price;
+      document.getElementById('bespoke-desc').textContent = desc;
+    }
+    function activateV2() {
+      const m = document.getElementById('v2-mail').value.trim() || 'guest@atelier.noir';
+      document.getElementById('v2-out').textContent = `✓ 已模擬寄出尊榮開通邀請至 ${m}`;
+    }
+  </script>
+</body>
+</html>

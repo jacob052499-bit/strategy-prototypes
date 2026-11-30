@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>MONOLITH // 01 — 黑曜液態金屬策略旗艦</title>
+  <style>
+    :root {
+      --bg: #040405;
+      --surface: #0a0b0d;
+      --chrome: #f4f4f5;
+      --silver: #a1a1aa;
+      --dim: #52525b;
+      --line: rgba(255, 255, 255, 0.10);
+      --line-bright: rgba(255, 255, 255, 0.34);
+      --font-display: "Inter", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background-color: var(--bg);
+      color: var(--chrome);
+      font-family: var(--font-display);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Ambient floating dust canvas */
+    #ambient-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.65;
+    }
+
+    /* Fine Micro-Carbon Weave */
+    .carbon-weave {
+      background-color: #050507;
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -8%, rgba(255,255,255,0.075), transparent 70%),
+        linear-gradient(45deg, rgba(255,255,255,0.018) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.018) 75%),
+        linear-gradient(45deg, rgba(255,255,255,0.014) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.014) 75%);
+      background-size: 100% 100%, 6px 6px, 6px 6px;
+      background-position: 0 0, 0 0, 3px 3px;
+    }
+
+    /* CNC Panel with animated metallic sweep */
+    .cnc-panel {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.012) 40%, rgba(0,0,0,0.5) 100%),
+        rgba(10, 11, 14, 0.88);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), inset 0 -1px 0 rgba(0,0,0,0.85), 0 28px 64px -16px rgba(0,0,0,0.9);
+      overflow: hidden;
+      transition: border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .cnc-panel::before {
+      content: ""; position: absolute; top: -50%; left: -120%; width: 60%; height: 200%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.065) 50%, transparent 80%);
+      transform: skewX(-18deg); pointer-events: none;
+      transition: left 0.85s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    .cnc-panel:hover::before { left: 160%; }
+    .cnc-panel::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(500px circle at var(--lx, 50%) var(--my, 50%), rgba(255,255,255,0.085), transparent 45%);
+      opacity: 0; pointer-events: none; transition: opacity 0.3s;
+    }
+    .cnc-panel:hover::after { opacity: 1; }
+    .cnc-panel:hover { border-color: var(--line-bright); transform: translateY(-2px); }
+
+    .liquid-silver {
+      background: linear-gradient(180deg, #ffffff 0%, #e4e4e7 46%, #71717a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ================= CINEMATIC INTRO: GYROSCOPIC LASER GATE ================= */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: auto;
+      transition: visibility 1s;
+    }
+    #intro.exit { visibility: hidden; pointer-events: none; }
+    .gate-top, .gate-bot {
+      position: absolute; left: 0; right: 0; height: 50%; z-index: 1;
+      background:
+        linear-gradient(45deg, rgba(255,255,255,0.015) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.015) 75%),
+        #030304;
+      background-size: 6px 6px;
+      transition: transform 0.95s cubic-bezier(0.83, 0, 0.17, 1);
+    }
+    .gate-top { top: 0; border-bottom: 1px solid rgba(255,255,255,0.35); }
+    .gate-bot { bottom: 0; border-top: 1px solid rgba(255,255,255,0.35); }
+    #intro.exit .gate-top { transform: translateY(-104%); }
+    #intro.exit .gate-bot { transform: translateY(104%); }
+
+    #intro-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; transition: opacity 0.45s; }
+    #intro.exit #intro-canvas, #intro.exit .intro-inner { opacity: 0; }
+
+    .intro-inner {
+      position: relative; z-index: 3; text-align: center; padding: 24px;
+      transition: opacity 0.4s;
+    }
+    .intro-wordmark {
+      font-size: clamp(2.1rem, 6.5vw, 4.6rem);
+      font-weight: 700; letter-spacing: 0.24em;
+      animation: wordReveal 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes wordReveal {
+      from { opacity: 0; letter-spacing: 0.55em; transform: scale(0.92); filter: blur(8px); }
+      to { opacity: 1; letter-spacing: 0.24em; transform: scale(1); filter: blur(0); }
+    }
+    .intro-bar-wrap {
+      width: min(260px, 70vw); height: 2px; background: rgba(255,255,255,0.12);
+      margin: 18px auto 12px; overflow: hidden; border-radius: 99px;
+    }
+    .intro-bar-fill {
+      width: 0%; height: 100%; background: linear-gradient(90deg, transparent, #ffffff);
+      box-shadow: 0 0 18px #fff;
+      transition: width 0.08s linear;
+    }
+
+    /* ================= HEADER & NAV ================= */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      background: rgba(5, 5, 7, 0.78);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-shell {
+      max-width: 1320px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; letter-spacing: 0.18em; }
+    .brand-mark {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(135deg, #27272a, #09090b);
+      border: 1px solid rgba(255,255,255,0.3);
+      display: grid; place-items: center; font-size: 11px;
+      animation: markGlow 3.5s ease-in-out infinite;
+    }
+    @keyframes markGlow {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 0 0 rgba(255,255,255,0); }
+      50% { box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), 0 0 18px rgba(255,255,255,0.22); }
+    }
+    .nav-links {
+      display: flex; gap: 4px; background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08); padding: 4px; border-radius: 999px;
+    }
+    .nav-item {
+      background: transparent; border: none; color: var(--silver);
+      padding: 8px 18px; border-radius: 999px; font-size: 12px; letter-spacing: 0.06em; cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    .nav-item:hover { color: #fff; }
+    .nav-item.active {
+      background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05));
+      color: #fff; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .btn {
+      background: linear-gradient(180deg, #27272a 0%, #141417 100%);
+      border: 1px solid rgba(255,255,255,0.24); color: #fff;
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      letter-spacing: 0.05em; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.65); transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,255,255,0.1); }
+    .btn-platinum {
+      background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 100%);
+      color: #09090b; font-weight: 700; border: none;
+      box-shadow: 0 10px 28px rgba(255,255,255,0.18);
+    }
+
+    .mobile-dock {
+      display: none; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 150;
+      background: rgba(12, 13, 16, 0.9); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 6px; grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.9);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--silver);
+      padding: 9px 2px; border-radius: 999px; font-size: 11px; cursor: pointer; transition: 0.25s;
+    }
+    .dock-btn.active { background: rgba(255,255,255,0.16); color: #fff; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 84px; }
+      .nav-shell { padding: 12px 14px; }
+      .btn { padding: 8px 12px; font-size: 11px; }
+    }
+
+    main { position: relative; z-index: 2; max-width: 1320px; margin: 0 auto; padding: 34px 24px 64px; }
+    @media (max-width: 768px) { main { padding: 18px 14px 48px; } }
+
+    .page { display: none; }
+    .page.active { display: block; animation: springIn 0.55s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes springIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .hero-stage {
+      min-height: 500px; padding: clamp(24px, 5vw, 62px);
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 32px; align-items: center;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 920px) { .hero-stage { grid-template-columns: 1fr; min-height: auto; } }
+
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.24em; color: var(--silver); text-transform: uppercase; }
+    h1.hero-title { font-size: clamp(2.2rem, 5.2vw, 4.2rem); font-weight: 700; line-height: 1.08; letter-spacing: -0.02em; margin: 16px 0 20px; }
+    .lead { font-size: 15px; line-height: 1.85; color: var(--silver); max-width: 470px; margin-bottom: 28px; }
+
+    .ribbon-stage {
+      width: 100%; height: 340px; border-radius: 16px;
+      background: radial-gradient(circle at 50% 50%, #15171e, #040406);
+      border: 1px solid rgba(255,255,255,0.12);
+      position: relative; overflow: hidden; cursor: crosshair; touch-action: none;
+    }
+    .ribbon-hint {
+      position: absolute; bottom: 12px; left: 16px;
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.16em; color: #71717a; pointer-events: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 900px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .pad { padding: clamp(20px, 3vw, 34px); }
+    .stat-num { font-size: clamp(1.8rem, 3vw, 2.6rem); font-weight: 600; margin: 10px 0 6px; }
+
+    .engine-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 22px; }
+    .engine-tab {
+      padding: 11px 20px; border-radius: 12px; background: rgba(255,255,255,0.025);
+      border: 1px solid var(--line); color: var(--silver); font-size: 13px; cursor: pointer; transition: 0.25s;
+    }
+    .engine-tab.active { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.5); color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.08); }
+    .bar-track { height: 5px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #71717a, #ffffff); border-radius: 999px; transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 12px rgba(255,255,255,0.4); }
+
+    .node-card {
+      padding: 22px; border-radius: 16px; border: 1px solid var(--line);
+      background: rgba(255,255,255,0.02); cursor: pointer; transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      position: relative; overflow: hidden;
+    }
+    .node-card.active {
+      background: linear-gradient(145deg, rgba(255,255,255,0.12), rgba(255,255,255,0.02));
+      border-color: rgba(255,255,255,0.55); transform: translateY(-3px);
+      box-shadow: 0 16px 36px rgba(0,0,0,0.6), 0 0 24px rgba(255,255,255,0.08);
+    }
+    .pulse-bar { height: 2px; background: linear-gradient(90deg, transparent, #fff, transparent); width: 45%; position: relative; animation: sweepPulse 1.8s ease-in-out infinite; }
+    @keyframes sweepPulse { 0% { left: -45%; } 100% { left: 100%; } }
+
+    .keycard-3d {
+      aspect-ratio: 1.62 / 1; border-radius: 20px; padding: 26px;
+      background:
+        radial-gradient(circle at var(--kx, 25%) var(--ky, 20%), rgba(255,255,255,0.22), transparent 48%),
+        linear-gradient(135deg, #22242b 0%, #090a0d 55%, #181a20 100%);
+      border: 1px solid rgba(255,255,255,0.34);
+      box-shadow: 0 32px 64px rgba(0,0,0,0.88), inset 0 1px 0 rgba(255,255,255,0.42);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform-style: preserve-3d; transition: transform 0.14s ease-out;
+    }
+
+    .faq-item { border-bottom: 1px solid var(--line); padding: 18px 0; cursor: pointer; }
+    .faq-q { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 500; }
+    .faq-a { display: none; margin-top: 10px; font-size: 13px; color: var(--silver); line-height: 1.75; animation: springIn 0.3s ease; }
+    .faq-item.open .faq-a { display: block; }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.84); backdrop-filter: blur(16px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+
+    footer {
+      position: relative; z-index: 2; max-width: 1320px; margin: 0 auto; padding: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      font-size: 12px; color: var(--dim); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body class="carbon-weave">
+
+  <canvas id="ambient-bg"></canvas>
+
+  <!-- CINEMATIC INTRO: GYROSCOPIC LASER + DUAL CARBON SHUTTER -->
+  <div id="intro">
+    <div class="gate-top"></div>
+    <div class="gate-bot"></div>
+    <canvas id="intro-canvas"></canvas>
+    <div class="intro-inner">
+      <div class="intro-wordmark liquid-silver">MONOLITH</div>
+      <div class="intro-bar-wrap"><div class="intro-bar-fill" id="intro-bar"></div></div>
+      <div class="eyebrow" style="letter-spacing:0.3em;">OBSIDIAN CARBON ARCHITECTURE</div>
+      <div style="margin-top:24px;">
+        <button class="btn" onclick="dismissIntro()" style="font-size:11px;padding:7px 18px;">SKIP ⟫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-shell">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <span class="liquid-silver">MONOLITH</span>
+      </div>
+      <nav class="nav-links">
+        <button class="nav-item active" data-go="studio">品牌概念</button>
+        <button class="nav-item" data-go="engines">策略核心</button>
+        <button class="nav-item" data-go="flow">自動化架構</button>
+        <button class="nav-item" data-go="pass">會員授權卡</button>
+        <button class="nav-item" data-go="faq">常見問答</button>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="playIntro()">▶ 重播過場</button>
+        <a href="index.html" class="btn">◫ 總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1 -->
+    <section id="pg-studio" class="page active">
+      <div class="cnc-panel hero-stage">
+        <div>
+          <div class="eyebrow">EDITION 01 // OBSIDIAN CARBON ARCHITECTURE</div>
+          <h1 class="hero-title liquid-silver">精準、紀律、<br>全天候自動執行。</h1>
+          <p class="lead">
+            將繁複的盤面判讀凝練為純粹的軟體工藝。專為追求零情緒干預、高一致性與跨裝置即時同步的交易者打造。
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-platinum" onclick="go('engines')">探索策略核心 →</button>
+            <button class="btn" onclick="go('pass')">訂製專屬授權</button>
+          </div>
+        </div>
+
+        <div class="ribbon-stage" id="ribbon-box">
+          <canvas id="ribbon-canvas"></canvas>
+          <div class="ribbon-hint">3D LIQUID TITANIUM MESH // TOUCH OR MOVE TO RIPPLE</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="cnc-panel pad">
+          <div class="eyebrow">01 / EXECUTION</div>
+          <div class="stat-num liquid-silver">24 / 5</div>
+          <p style="font-size:13px;color:var(--silver);line-height:1.7;">雲端與本地雙軌運作，亞歐美盤切換無需人工盯盤。</p>
+        </div>
+        <div class="cnc-panel pad">
+          <div class="eyebrow">02 / DELIVERY</div>
+          <div class="stat-num liquid-silver">Instant</div>
+          <p style="font-size:13px;color:var(--silver);line-height:1.7;">結帳後自動核發授權金鑰並綁定交易帳號，全程零人工等待。</p>
+        </div>
+        <div class="cnc-panel pad">
+          <div class="eyebrow">03 / PROTECTION</div>
+          <div class="stat-num liquid-silver">Hard-Cap</div>
+          <p style="font-size:13px;color:var(--silver);line-height:1.7;">每筆進場皆強制附帶硬性風控保護與異常斷線自動鎖定。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section id="pg-engines" class="page">
+      <div class="cnc-panel pad">
+        <div class="eyebrow" style="margin-bottom:10px;">FLAGSHIP COLLECTION</div>
+        <h2 class="liquid-silver" style="font-size:clamp(1.6rem,3.5vw,2.4rem);margin-bottom:22px;">三大核心策略模組</h2>
+        <div class="engine-tabs">
+          <button class="engine-tab active" data-eng="0">MONOLITH TREND</button>
+          <button class="engine-tab" data-eng="1">APEX STRUCTURE</button>
+          <button class="engine-tab" data-eng="2">NIGHTFALL SESSION</button>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div class="eyebrow" id="eng-sub" style="margin-bottom:8px;">TREND FOLLOWING // H1 &amp; M30</div>
+            <h3 class="liquid-silver" style="font-size:1.8rem;margin-bottom:12px;" id="eng-title">MONOLITH TREND v4</h3>
+            <p id="eng-desc" style="font-size:14px;color:var(--silver);line-height:1.8;margin-bottom:24px;">
+              專注捕捉美股指數與黃金的主升段趨勢行情，透過結構確認過濾盤整雜訊，並在動能減弱時分段鎖定利潤。
+            </p>
+            <button class="btn btn-platinum" onclick="go('pass')">選擇此策略配置方案 →</button>
+          </div>
+          <div class="cnc-panel pad" style="background:rgba(0,0,0,0.45);">
+            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>趨勢捕捉延展性</span><span id="m1-v">92%</span></div><div class="bar-track"><div class="bar-fill" id="m1" style="width:92%;"></div></div></div>
+            <div style="margin-bottom:18px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>回撤防禦係數</span><span id="m2-v">88%</span></div><div class="bar-track"><div class="bar-fill" id="m2" style="width:88%;"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;"><span>盤整過濾潔淨度</span><span id="m3-v">85%</span></div><div class="bar-track"><div class="bar-fill" id="m3" style="width:85%;"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="pg-flow" class="page">
+      <div class="cnc-panel pad">
+        <div class="eyebrow" style="margin-bottom:10px;">ZERO-TOUCH WORKFLOW</div>
+        <h2 class="liquid-silver" style="font-size:clamp(1.6rem,3.5vw,2.4rem);margin-bottom:20px;">從訂閱到自動執行，點擊檢視四重閉環</h2>
+        <div style="overflow:hidden;border-radius:99px;background:rgba(255,255,255,0.06);margin-bottom:22px;"><div class="pulse-bar"></div></div>
+        <div class="grid-2" style="margin-bottom:22px;">
+          <div class="node-card active" data-step="0"><div class="eyebrow">STEP 01</div><h3 style="margin:8px 0;">雲端金流自動開通</h3><p style="font-size:13px;color:var(--silver);">完成訂閱後系統於數秒內寄出專屬金鑰與安裝指引。</p></div>
+          <div class="node-card" data-step="1"><div class="eyebrow">STEP 02</div><h3 style="margin:8px 0;">交易帳號硬體綁定</h3><p style="font-size:13px;color:var(--silver);">會員後台自助綁定或更換 MT5 / TradingView ID。</p></div>
+          <div class="node-card" data-step="2"><div class="eyebrow">STEP 03</div><h3 style="margin:8px 0;">版本無痛推播更新</h3><p style="font-size:13px;color:var(--silver);">策略升級時自動通知所有有效會員一鍵下載新版。</p></div>
+          <div class="node-card" data-step="3"><div class="eyebrow">STEP 04</div><h3 style="margin:8px 0;">到期智慧提醒與續約</h3><p style="font-size:13px;color:var(--silver);">到期前自動通知續訂，權限控管完全零人工介入。</p></div>
+        </div>
+        <div class="cnc-panel pad" style="background:rgba(255,255,255,0.02);" id="flow-detail">
+          <span class="eyebrow">ACTIVE STAGE // 01</span>
+          <p style="margin-top:8px;font-size:14px;line-height:1.75;color:#e4e4e7;">支援國際信用卡與多元訂閱週期。付款成功瞬間觸發加密簽章驗證，自動產生唯一授權碼並寄送歡迎信。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section id="pg-pass" class="page">
+      <div class="grid-2" style="align-items:center;">
+        <div class="cnc-panel pad">
+          <div class="eyebrow" style="margin-bottom:8px;">BESPOKE ACCESS</div>
+          <h2 class="liquid-silver" style="font-size:1.8rem;margin-bottom:20px;">訂製您的黑曜授權卡</h2>
+          <div style="margin-bottom:18px;">
+            <div class="eyebrow" style="margin-bottom:8px;">選擇使用平台</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="p-plat">
+              <button class="btn btn-platinum" data-v="MT5 桌面自動版">MT5 自動版</button>
+              <button class="btn" data-v="TradingView 雲端指標">TradingView</button>
+              <button class="btn" data-v="雙平台旗艦組">雙平台旗艦</button>
+            </div>
+          </div>
+          <div style="margin-bottom:24px;">
+            <div class="eyebrow" style="margin-bottom:8px;">選擇授權週期</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="p-cycle">
+              <button class="btn btn-platinum" data-p="149" data-l="Monthly">月度訂閱 ($149)</button>
+              <button class="btn" data-p="119" data-l="Annual (-20%)">年度方案 ($119/月)</button>
+            </div>
+          </div>
+          <button class="btn btn-platinum" style="width:100%;justify-content:center;padding:14px;" onclick="document.getElementById('pass-modal').classList.add('open')">立即預覽授權開通流程</button>
+        </div>
+        <div style="perspective:1000px;">
+          <div class="keycard-3d" id="tilt-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="liquid-silver" style="font-weight:700;letter-spacing:0.22em;font-size:13px;">MONOLITH // BLACK</span>
+              <span class="eyebrow" id="card-cycle">Monthly</span>
+            </div>
+            <div>
+              <div class="eyebrow" id="card-plat">MT5 桌面自動版</div>
+              <div class="liquid-silver" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;margin-top:6px;" id="card-price">$149 / mo</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--silver);">
+              <span>AUTO-LICENSE READY</span><span>TOUCH OR MOVE TO TILT</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section id="pg-faq" class="page">
+      <div class="cnc-panel pad" style="max-width:860px;margin:0 auto;">
+        <div class="eyebrow" style="margin-bottom:8px;">CONCIERGE</div>
+        <h2 class="liquid-silver" style="font-size:1.8rem;margin-bottom:18px;">常見問題解答</h2>
+        <div id="faq-box"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© MONOLITH STRATEGY STUDIO — EDITION 01</span>
+    <span>歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。</span>
+  </footer>
+
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-go="studio">概念</button>
+    <button class="dock-btn" data-go="engines">策略</button>
+    <button class="dock-btn" data-go="flow">架構</button>
+    <button class="dock-btn" data-go="pass">授權卡</button>
+    <button class="dock-btn" data-go="faq">問答</button>
+  </nav>
+
+  <div class="modal-bg" id="pass-modal">
+    <div class="cnc-panel pad" style="max-width:440px;width:100%;">
+      <div class="eyebrow">DEMO PROVISIONING</div>
+      <h3 class="liquid-silver" style="font-size:1.4rem;margin:10px 0;">授權體驗流程已觸發</h3>
+      <p style="font-size:13px;color:var(--silver);line-height:1.7;margin-bottom:18px;">此為互動網站版型樣本展示。正式接上金流後，系統將於此步驟自動核發專屬序號並啟用帳號權限。</p>
+      <button class="btn btn-platinum" style="width:100%;justify-content:center;" onclick="document.getElementById('pass-modal').classList.remove('open')">完成預覽</button>
+    </div>
+  </div>
+
+  <script>
+    // Ambient dust particles
+    const amb = document.getElementById('ambient-bg');
+    const actx = amb.getContext('2d');
+    let dots = [];
+    function initAmb() {
+      amb.width = window.innerWidth; amb.height = window.innerHeight;
+      dots = Array.from({ length: 38 }, () => ({
+        x: Math.random() * amb.width, y: Math.random() * amb.height,
+        vy: -0.2 - Math.random() * 0.45, r: 0.7 + Math.random() * 1.4, a: 0.12 + Math.random() * 0.28
+      }));
+    }
+    function loopAmb() {
+      actx.clearRect(0, 0, amb.width, amb.height);
+      dots.forEach(d => {
+        d.y += d.vy; if (d.y < -5) d.y = amb.height + 5;
+        actx.fillStyle = `rgba(255,255,255,${d.a})`;
+        actx.beginPath(); actx.arc(d.x, d.y, d.r, 0, Math.PI * 2); actx.fill();
+      });
+      requestAnimationFrame(loopAmb);
+    }
+    initAmb(); loopAmb();
+
+    // Intro: Gyroscopic Laser Rings + Gate Split
+    const intro = document.getElementById('intro');
+    const bar = document.getElementById('intro-bar');
+    let introInt = null;
+    function runIntroRings() {
+      const c = document.getElementById('intro-canvas');
+      const ctx = c.getContext('2d');
+      let w = c.width = window.innerWidth, h = c.height = window.innerHeight, t = 0, raf;
+      function draw() {
+        if (intro.classList.contains('exit')) { cancelAnimationFrame(raf); return; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.save(); ctx.translate(w / 2, h / 2);
+        const R = Math.min(w, h) * 0.34;
+        for (let r = 0; r < 4; r++) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, R * (0.55 + r * 0.16), R * (0.28 + r * 0.12), t * 0.015 * (r % 2 ? 1 : -1) + r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 255, 255, ${0.32 - r * 0.06})`;
+          ctx.lineWidth = r === 0 ? 1.8 : 1;
+          ctx.stroke();
+        }
+        // Horizontal laser sweep
+        const sy = Math.sin(t * 0.08) * R * 0.8;
+        ctx.beginPath(); ctx.moveTo(-w * 0.4, sy); ctx.lineTo(w * 0.4, sy);
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.stroke();
+        ctx.restore();
+        t++; raf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function playIntro() {
+      intro.classList.remove('exit');
+      bar.style.width = '0%';
+      runIntroRings();
+      let p = 0; clearInterval(introInt);
+      introInt = setInterval(() => {
+        p += 5; bar.style.width = Math.min(p, 100) + '%';
+        if (p >= 100) { clearInterval(introInt); dismissIntro(); }
+      }, 45);
+    }
+    function dismissIntro() { clearInterval(introInt); intro.classList.add('exit'); }
+    playIntro();
+
+    // Specular lighting
+    document.querySelectorAll('.cnc-panel').forEach(p => {
+      p.addEventListener('pointermove', e => {
+        const r = p.getBoundingClientRect();
+        p.style.setProperty('--lx', (e.clientX - r.left) + 'px');
+        p.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+
+    function go(id) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById('pg-' + id).classList.add('active');
+      document.querySelectorAll('[data-go]').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(resizeRibbon, 50);
+    }
+    document.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+    // 3D Liquid Titanium Particle Surface Canvas
+    const rc = document.getElementById('ribbon-canvas');
+    const rctx = rc.getContext('2d');
+    let ptr = { x: 0.5, y: 0.5, ripple: 0 }, tick = 0;
+    function resizeRibbon() {
+      const box = document.getElementById('ribbon-box');
+      if (!box || !box.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      rc.width = box.clientWidth * dpr; rc.height = box.clientHeight * dpr;
+      rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    const rbox = document.getElementById('ribbon-box');
+    rbox.addEventListener('pointermove', e => {
+      const r = rbox.getBoundingClientRect();
+      ptr.x = (e.clientX - r.left) / r.width;
+      ptr.y = (e.clientY - r.top) / r.height;
+      ptr.ripple = 1;
+    });
+    rbox.addEventListener('pointerdown', () => { ptr.ripple = 1.6; });
+
+    function animRibbon() {
+      const w = rc.clientWidth, h = rc.clientHeight;
+      if (w > 0) {
+        rctx.clearRect(0, 0, w, h);
+        ptr.ripple *= 0.96;
+        const rows = 14, cols = 28;
+        for (let z = 0; z < rows; z++) {
+          const depth = z / (rows - 1);
+          rctx.beginPath();
+          for (let i = 0; i <= cols; i++) {
+            const nx = i / cols;
+            const dx = nx - ptr.x, dz = depth - ptr.y;
+            const d = Math.sqrt(dx * dx + dz * dz);
+            const burst = Math.sin(d * 18 - tick * 0.14) * Math.exp(-d * 4.5) * 28 * (0.4 + ptr.ripple);
+            const wave = Math.sin(nx * 5.2 + tick * 0.03 + z * 0.45) * 18 + Math.cos(z * 0.6 - tick * 0.025) * 10;
+            const px = w * (0.06 + nx * 0.88) + (nx - 0.5) * (depth - 0.5) * 44;
+            const py = h * (0.24 + depth * 0.54) + wave + burst;
+            if (i === 0) rctx.moveTo(px, py); else rctx.lineTo(px, py);
+          }
+          rctx.strokeStyle = `rgba(244, 244, 245, ${0.12 + depth * 0.42})`;
+          rctx.lineWidth = 0.8 + depth * 1.1;
+          rctx.stroke();
+        }
+      }
+      tick++; requestAnimationFrame(animRibbon);
+    }
+    resizeRibbon(); animRibbon();
+    window.addEventListener('resize', () => { initAmb(); resizeRibbon(); });
+
+    // Engines
+    const engines = [
+      { sub: 'TREND FOLLOWING // H1 & M30', title: 'MONOLITH TREND v4', desc: '專注捕捉主流商品的主升段趨勢行情，透過結構確認過濾盤整雜訊，並在動能減弱時分段鎖定利潤。', m: [92, 88, 85] },
+      { sub: 'STRUCTURE BREAKOUT // M15', title: 'APEX STRUCTURE PRO', desc: '針對關鍵高低點突破設計的高反應模型，於流動性啟動瞬間切入，嚴格控制單筆風險暴露。', m: [86, 94, 80] },
+      { sub: 'SESSION PRECISION // NY & LONDON', title: 'NIGHTFALL SESSION', desc: '鎖定歐美開盤重疊時段的波動節奏，避開深夜低流動性點差擴大期，適合穩健節奏使用者。', m: [81, 91, 95] }
+    ];
+    document.querySelectorAll('.engine-tab').forEach(t => t.addEventListener('click', () => {
+      document.querySelectorAll('.engine-tab').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      const e = engines[parseInt(t.dataset.eng)];
+      document.getElementById('eng-sub').textContent = e.sub;
+      document.getElementById('eng-title').textContent = e.title;
+      document.getElementById('eng-desc').textContent = e.desc;
+      [1, 2, 3].forEach((n, idx) => {
+        document.getElementById('m' + n).style.width = e.m[idx] + '%';
+        document.getElementById('m' + n + '-v').textContent = e.m[idx] + '%';
+      });
+    }));
+
+    const flowNotes = [
+      '支援國際信用卡與多元訂閱週期。付款成功瞬間觸發加密簽章驗證，自動產生唯一授權碼並寄送歡迎信。',
+      '在會員專區輸入交易帳號即可完成綁定，若更換券商或裝置，可自助一鍵解綁並重新配對。',
+      '開發團隊發布參數維護或功能更新時，系統自動推播通知並提供專屬下載通道。',
+      '到期前七日與前一日貼心發送續訂提醒，確保您的自動化腳本不因過期而意外中斷。'
+    ];
+    document.querySelectorAll('.node-card').forEach(n => n.addEventListener('click', () => {
+      document.querySelectorAll('.node-card').forEach(x => x.classList.remove('active'));
+      n.classList.add('active');
+      const s = parseInt(n.dataset.step);
+      document.getElementById('flow-detail').innerHTML = `<span class="eyebrow">ACTIVE STAGE // 0${s + 1}</span><p style="margin-top:8px;font-size:14px;line-height:1.75;color:#e4e4e7;">${flowNotes[s]}</p>`;
+    }));
+
+    const cardEl = document.getElementById('tilt-card');
+    cardEl.addEventListener('pointermove', e => {
+      const r = cardEl.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      cardEl.style.setProperty('--kx', (px * 100) + '%');
+      cardEl.style.setProperty('--ky', (py * 100) + '%');
+      cardEl.style.transform = `rotateX(${(py - 0.5) * -16}deg) rotateY(${(px - 0.5) * 20}deg)`;
+    });
+    cardEl.addEventListener('pointerleave', () => { cardEl.style.transform = 'rotateX(0) rotateY(0)'; });
+
+    document.querySelectorAll('#p-plat button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#p-plat button').forEach(x => x.classList.remove('btn-platinum'));
+      b.classList.add('btn-platinum'); document.getElementById('card-plat').textContent = b.dataset.v;
+    }));
+    document.querySelectorAll('#p-cycle button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#p-cycle button').forEach(x => x.classList.remove('btn-platinum'));
+      b.classList.add('btn-platinum'); document.getElementById('card-cycle').textContent = b.dataset.l;
+      document.getElementById('card-price').textContent = `$${b.dataset.p} / mo`;
+    }));
+
+    const faqs = [
+      ['需要一直開著電腦嗎？', '可搭配雲端 VPS 或 TradingView 雲端快訊全天候運行，手機即可隨時查看執行狀態。'],
+      ['購買後多久可以使用？', '完成付款後由系統自動發送授權序號與安裝教學，全程約數十秒即可啟用。'],
+      ['支援更換交易帳號嗎？', '支援。可在會員中心自助解除舊帳號綁定並重新輸入新帳號。'],
+      ['手機與平板也能瀏覽與管理嗎？', '網站與會員後台均為原生響應式設計，手機端操作與桌機同樣流暢。']
+    ];
+    document.getElementById('faq-box').innerHTML = faqs.map((f, i) => `
+      <div class="faq-item ${i === 0 ? 'open' : ''}" onclick="this.classList.toggle('open')">
+        <div class="faq-q"><span>${f[0]}</span><span style="color:var(--silver);">+</span></div>
+        <div class="faq-a">${f[1]}</div>
+      </div>
+    `).join('');
+  </script>
+</body>
+</html>

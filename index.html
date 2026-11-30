@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>STRATEGY STUDIO // 5 版黑色金屬碳纖維精品樣本</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --border: rgba(255, 255, 255, 0.11);
+      --silver: #f4f4f5;
+      --muted: #8e929b;
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(255,255,255,0.06), transparent 70%),
+        linear-gradient(45deg, rgba(255,255,255,0.016) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.016) 75%),
+        linear-gradient(45deg, rgba(255,255,255,0.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.012) 75%);
+      background-size: 100% 100%, 6px 6px, 6px 6px;
+      background-position: 0 0, 0 0, 3px 3px;
+      color: var(--silver);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 32px 20px 64px; }
+    .chrome {
+      background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 56%, #71717a 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero {
+      padding: clamp(24px, 4vw, 40px);
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255,255,255,0.055), rgba(0,0,0,0.6)), #0b0c0e;
+      border: 1px solid var(--border);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 24px 50px rgba(0,0,0,0.75);
+      margin-bottom: 26px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 18px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .card {
+      background: linear-gradient(155deg, rgba(255,255,255,0.045), rgba(0,0,0,0.55)), #0b0c0f;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 0.25s, border-color 0.25s;
+    }
+    .card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.32); }
+    .eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; color: var(--muted); }
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.7; }
+    .btn-row { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .btn {
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      text-decoration: none; cursor: pointer; border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.04); color: #fff;
+      display: inline-flex; align-items: center; gap: 6px; transition: 0.2s;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.5); }
+    .btn-light { background: linear-gradient(180deg, #ffffff, #d4d4d8); color: #09090b; border: none; }
+
+    .preview-shell {
+      background: #08090b; border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      box-shadow: 0 28px 60px rgba(0,0,0,0.8);
+    }
+    .preview-bar {
+      padding: 14px 20px; background: #0e1014; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    }
+    .iframe-stage {
+      padding: 22px; display: flex; justify-content: center;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.03), transparent 70%);
+    }
+    iframe {
+      width: 100%; height: 700px; border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 16px; background: #050506; transition: width 0.35s ease;
+    }
+    iframe.mobile-mode {
+      width: 390px; max-width: 100%; border-width: 8px; border-color: #1f2229; border-radius: 32px;
+    }
+    @media (max-width: 820px) {
+      .preview-shell, .desktop-only { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <div class="eyebrow" style="margin-bottom:8px;">LUXURY CARBON &amp; DARK METALLIC COLLECTION</div>
+        <h1 class="chrome" style="font-size:clamp(1.7rem,3.6vw,2.6rem);margin-bottom:8px;">策略販售網站 — 5 版高質感重製樣本</h1>
+        <p class="muted">已全面移除量化數學術語與工程雜訊，聚焦 <strong>黑曜碳纖工藝 × 電影級過場 × 多頁互動體驗 × 手機電腦雙棲</strong>。</p>
+      </div>
+      <div class="desktop-only" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn" onclick="setMode('desktop')">🖥 電腦寬版預覽</button>
+        <button class="btn" onclick="setMode('mobile')">📱 手機 390px 預覽</button>
+      </div>
+    </div>
+
+    <div class="grid" id="cards"></div>
+
+    <div class="preview-shell">
+      <div class="preview-bar">
+        <div class="eyebrow" id="prev-title" style="color:#fff;">PREVIEW // flagship_sculpture.html</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" onclick="setMode('desktop')">🖥 電腦寬版</button>
+          <button class="btn" onclick="setMode('mobile')">📱 手機窄版</button>
+          <a class="btn btn-light" id="open-full" href="flagship_sculpture.html" target="_blank">↗ 獨立分頁開啟</a>
+        </div>
+      </div>
+      <div class="iframe-stage">
+        <iframe id="prev-frame" src="flagship_sculpture.html"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const editions = [
+      {
+        file: 'flagship_sculpture.html',
+        tag: '★ 影片指定旗艦款 // 4K WebGL 粒子雕塑',
+        title: 'AETHER SCULPTURE',
+        desc: '【WebGL GLSL 着色器大修畫質】\n00→100 襯線讀條過場、18,000 顆次像素雷射掃描 3D 人像雕塑、切換頁面即時變形為雙層軌道光環，絕不擋文字。'
+      },
+      {
+        file: 'v1_monolith.html',
+        tag: 'EDITION 01 // 黑曜極簡液態銀',
+        title: 'MONOLITH',
+        desc: '【靈感】Porsche Design / Apple Pro。\n水平鉑金光束過場、手勢塑形液態金屬絲帶、3D 傾斜會員卡與 5 個純淨互動頁面。'
+      },
+      {
+        file: 'v2_atelier_noir.html',
+        tag: 'EDITION 02 // 鍛造碳纖 × 香檳金',
+        title: 'ATELIER NOIR',
+        desc: '【靈感】高訂製錶 / Rolls-Royce Black Badge。\n旋轉錶圈虹膜過場、香檳金光環軌道、可拖曳「手動 vs 自動」比較滑桿與右側規格抽屜。'
+      },
+      {
+        file: 'v3_valkyrie_aero.html',
+        tag: 'EDITION 03 // 槍灰航太 × 煞車紅',
+        title: 'VALKYRIE AERO',
+        desc: '【靈感】Aston Martin Valkyrie 超跑。\n對開式雙閘門過場、觸控偏轉風洞氣流線、三大駕駛模式切換與全球三大盤口切換。'
+      },
+      {
+        file: 'v4_noctilux.html',
+        tag: 'EDITION 04 // 鉑金鏡面極簡畫廊',
+        title: 'NOCTILUX',
+        desc: '【靈感】Leica / 瑞士建築線框美學。\n光圈快門過場、互動追光鏡面金屬球、左右連動典藏列表與四層系統結構拆解。'
+      },
+      {
+        file: 'v5_prism_titanium.html',
+        tag: 'EDITION 05 // 暗黑稜鏡工業設計',
+        title: 'PRISM TITANIUM',
+        desc: '【靈感】Bang & Olufsen / 精品音響。\n3D 旋轉稜鏡過場、可拖曳立體菱鏡、三步驟策略選配器與桌面／手機裝置框切換預覽。'
+      }
+    ];
+
+    document.getElementById('cards').innerHTML = editions.map(e => `
+      <div class="card">
+        <div>
+          <div class="eyebrow" style="margin-bottom:8px;">${e.tag}</div>
+          <h3 class="chrome" style="font-size:1.35rem;margin-bottom:10px;letter-spacing:0.06em;">${e.title}</h3>
+          <p class="muted" style="white-space:pre-line;">${e.desc}</p>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-light desktop-only" onclick="loadPreview('${e.file}')">預覽此版</button>
+          <a class="btn btn-light" href="${e.file}">開啟體驗 →</a>
+        </div>
+      </div>
+    `).join('');
+
+    function loadPreview(file) {
+      document.getElementById('prev-frame').src = file;
+      document.getElementById('prev-title').textContent = 'PREVIEW // ' + file;
+      document.getElementById('open-full').href = file;
+      document.querySelector('.preview-shell').scrollIntoView({ behavior: 'smooth' });
+    }
+    function setMode(mode) {
+      document.getElementById('prev-frame').classList.toggle('mobile-mode', mode === 'mobile');
+    }
+  </script>
+</body>
+</html>

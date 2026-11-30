@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>VALKYRIE AERO // 03 — 槍灰航太流體動力版</title>
+  <style>
+    :root {
+      --bg: #050608;
+      --gunmetal: #0d0f13;
+      --silver: #e2e8f0;
+      --muted: #8a94a6;
+      --red: #ff2e4c;
+      --border: rgba(255, 255, 255, 0.11);
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--silver); font-family: var(--font-sans);
+      min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    #aero-ambient { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.5; }
+
+    .aero-carbon {
+      background-color: #050608;
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(255, 46, 76, 0.08), transparent 45%),
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 7px);
+    }
+
+    .aero-panel {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 42%, rgba(0,0,0,0.55) 100%),
+        rgba(13, 15, 19, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 24px 54px rgba(0,0,0,0.78);
+      overflow: hidden;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s;
+    }
+    .aero-panel::before {
+      content: ""; position: absolute; top: -50%; left: -120%; width: 55%; height: 200%;
+      background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.07) 50%, transparent 80%);
+      transform: skewX(-20deg); pointer-events: none; transition: left 0.8s ease;
+    }
+    .aero-panel:hover::before { left: 160%; }
+    .aero-panel:hover { border-color: rgba(255,255,255,0.28); transform: translateY(-2px); }
+
+    .alloy-text {
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 55%, #64748b 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ================= INTRO: TACHOMETER SWEEP + CARBON AIR-BRAKE SPLIT ================= */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      transition: visibility 0.95s;
+    }
+    #intro.split { visibility: hidden; pointer-events: none; }
+    .door-l, .door-r {
+      position: absolute; top: 0; bottom: 0; width: 50%; z-index: 1;
+      background:
+        repeating-linear-gradient(135deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 7px),
+        #040507;
+      transition: transform 0.9s cubic-bezier(0.83, 0, 0.17, 1);
+    }
+    .door-l { left: 0; border-right: 1px solid rgba(255, 46, 76, 0.6); }
+    .door-r { right: 0; border-left: 1px solid rgba(255, 46, 76, 0.6); }
+    #intro.split .door-l { transform: translateX(-104%); }
+    #intro.split .door-r { transform: translateX(104%); }
+    #intro-tach { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; transition: opacity 0.35s; }
+    .intro-center { position: relative; z-index: 3; text-align: center; padding: 24px; transition: opacity 0.35s; }
+    #intro.split .intro-center, #intro.split #intro-tach { opacity: 0; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5, 6, 8, 0.84); backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-bar {
+      max-width: 1320px; margin: 0 auto; padding: 13px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .nav-tabs { display: flex; gap: 6px; }
+    .nav-btn {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 15px; border-radius: 8px; font-size: 12px; letter-spacing: 0.08em; cursor: pointer; transition: 0.25s;
+    }
+    .nav-btn.active { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.28); color: #fff; }
+
+    .btn {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.22);
+      color: #fff; padding: 9px 16px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; transition: 0.25s;
+    }
+    .btn:hover { border-color: rgba(255,255,255,0.55); transform: translateY(-1px); }
+    .btn-red {
+      background: linear-gradient(135deg, #ff2e4c, #be123c);
+      border: none; color: #fff; box-shadow: 0 10px 26px rgba(255,46,76,0.34);
+    }
+
+    .mobile-dock {
+      display: none; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 150;
+      background: rgba(12, 13, 17, 0.94); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 14px;
+      padding: 6px; grid-template-columns: repeat(5, 1fr);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 2px; border-radius: 8px; font-size: 11px; cursor: pointer; transition: 0.2s;
+    }
+    .dock-btn.active { background: rgba(255,46,76,0.2); color: #fff; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .nav-tabs { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 84px; }
+      .nav-bar { padding: 12px 14px; }
+      .btn { padding: 8px 12px; font-size: 11px; }
+    }
+
+    main { position: relative; z-index: 2; max-width: 1320px; margin: 0 auto; padding: 32px 24px 64px; }
+    @media (max-width: 768px) { main { padding: 18px 14px 48px; } }
+    .pg { display: none; }
+    .pg.active { display: block; animation: aeroEnter 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes aeroEnter { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .pad { padding: clamp(20px, 3.5vw, 36px); }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; color: var(--red); }
+
+    .tunnel-box {
+      width: 100%; height: 340px; border-radius: 14px;
+      background: radial-gradient(circle at 50% 50%, #141720, #040507);
+      border: 1px solid rgba(255,255,255,0.1);
+      position: relative; overflow: hidden; cursor: crosshair; touch-action: none;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .bar-bg { height: 6px; background: rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .bar-val { height: 100%; background: linear-gradient(90deg, #94a3b8, #ff2e4c); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); box-shadow: 0 0 12px rgba(255,46,76,0.45); }
+
+    footer {
+      position: relative; z-index: 2; max-width: 1320px; margin: 0 auto; padding: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body class="aero-carbon">
+
+  <canvas id="aero-ambient"></canvas>
+
+  <!-- INTRO -->
+  <div id="intro">
+    <div class="door-l"></div>
+    <div class="door-r"></div>
+    <canvas id="intro-tach"></canvas>
+    <div class="intro-center">
+      <div class="eyebrow" style="margin-bottom:10px;">EDITION 03 // AERODYNAMIC PRECISION</div>
+      <h2 class="alloy-text" style="font-size:clamp(2.1rem,6vw,4rem);letter-spacing:0.22em;font-weight:800;">VALKYRIE</h2>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:0.24em;margin:10px 0 24px;">GUNMETAL CARBON IGNITION</p>
+      <button class="btn" onclick="endIntro()">SKIP ⟫</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="width:10px;height:10px;border-radius:2px;background:var(--red);display:inline-block;box-shadow:0 0 12px var(--red);"></span>
+        <span class="alloy-text" style="font-weight:800;letter-spacing:0.16em;">VALKYRIE AERO</span>
+      </div>
+      <nav class="nav-tabs">
+        <button class="nav-btn active" data-pg="aero">流體主頁</button>
+        <button class="nav-btn" data-pg="trims">三大版本</button>
+        <button class="nav-btn" data-pg="sessions">全球時段</button>
+        <button class="nav-btn" data-pg="garage">支援載體</button>
+        <button class="nav-btn" data-pg="acquire">立即啟用</button>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="startIntro()">▶ 重播過場</button>
+        <a href="index.html" class="btn">◫ 總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1 -->
+    <section id="pg-aero" class="pg active">
+      <div class="aero-panel pad" style="margin-bottom:22px;">
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div class="eyebrow">ZERO-DRAG EXECUTION</div>
+            <h1 class="alloy-text" style="font-size:clamp(2.1rem,4.8vw,3.8rem);font-weight:800;line-height:1.1;margin:16px 0 20px;">
+              為極致執行速度<br>而生的碳纖引擎。
+            </h1>
+            <p style="font-size:15px;color:var(--muted);line-height:1.8;margin-bottom:28px;">
+              如同賽道空力套件導引氣流般，我們的策略軟體替您過濾市場雜訊，將進出場、風險保護與跨裝置通知濃縮為毫秒級自動化體驗。
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-red" onclick="goPg('trims')">選擇您的版本 →</button>
+              <button class="btn" onclick="goPg('sessions')">檢視全球時段</button>
+            </div>
+          </div>
+
+          <div class="tunnel-box" id="tunnel-box">
+            <canvas id="tunnel-canvas"></canvas>
+            <div style="position:absolute;bottom:14px;left:16px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;color:var(--muted);">
+              3D AERO VORTEX TUNNEL // TOUCH OR MOVE TO DEFLECT
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="aero-panel pad"><div class="eyebrow">RESPONSE</div><h3 style="margin:10px 0 6px;">極速觸發反應</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">信號成立即刻派送，免除人工下單延遲。</p></div>
+        <div class="aero-panel pad"><div class="eyebrow">SHIELD</div><h3 style="margin:10px 0 6px;">煞車級風控系統</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">單日風險觸頂自動熄火，守護本金安全線。</p></div>
+        <div class="aero-panel pad"><div class="eyebrow">CLOUD</div><h3 style="margin:10px 0 6px;">手機與桌面同步</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">Telegram / Email 即時通知，隨時掌握動態。</p></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2 -->
+    <section id="pg-trims" class="pg">
+      <div class="aero-panel pad">
+        <div class="eyebrow" style="margin-bottom:8px;">SELECT TRIM</div>
+        <h2 class="alloy-text" style="font-size:2rem;margin-bottom:20px;">三種駕駛調校模式</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:24px;" id="trim-btns">
+          <button class="btn btn-red" data-t="0">GT-S 穩健巡航</button>
+          <button class="btn" data-t="1">TRACK-R 競技節奏</button>
+          <button class="btn" data-t="2">PROTOTYPE-X 旗艦全開</button>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <h3 class="alloy-text" style="font-size:1.8rem;margin-bottom:10px;" id="tr-name">GT-S 穩健巡航版</h3>
+            <p id="tr-desc" style="font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:22px;">專為上班族與低干擾需求設計，降低進場頻率並放大安全緩衝空間。</p>
+            <button class="btn btn-red" onclick="goPg('acquire')">配置授權方案 →</button>
+          </div>
+          <div class="aero-panel pad" style="background:#07080b;">
+            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>反應靈敏度</span><span id="tb1-v">76%</span></div><div class="bar-bg"><div class="bar-val" id="tb1" style="width:76%;"></div></div></div>
+            <div style="margin-bottom:16px;"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>防禦安全餘裕</span><span id="tb2-v">95%</span></div><div class="bar-bg"><div class="bar-val" id="tb2" style="width:95%;"></div></div></div>
+            <div><div style="display:flex;justify-content:space-between;font-size:12px;"><span>全天候適應力</span><span id="tb3-v">88%</span></div><div class="bar-bg"><div class="bar-val" id="tb3" style="width:88%;"></div></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="pg-sessions" class="pg">
+      <div class="aero-panel pad">
+        <div class="eyebrow" style="margin-bottom:8px;">GLOBAL LIQUIDITY ZONES</div>
+        <h2 class="alloy-text" style="font-size:2rem;margin-bottom:18px;">切換全球三大盤口，檢視即時脈衝</h2>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;" id="sess-btns">
+          <button class="btn btn-red" data-s="0">TOKYO 亞洲盤</button>
+          <button class="btn" data-s="1">LONDON 歐洲盤</button>
+          <button class="btn" data-s="2">NEW YORK 美洲盤</button>
+        </div>
+        <div class="grid-2" style="align-items:center;">
+          <div class="aero-panel pad" style="background:#07080b;">
+            <div class="eyebrow" id="sess-time">09:00 - 16:00 GMT+8</div>
+            <h3 class="alloy-text" style="font-size:1.5rem;margin:10px 0;" id="sess-title">亞盤低波動蓄力模式</h3>
+            <p id="sess-desc" style="font-size:13px;color:var(--muted);line-height:1.8;">系統進入低頻守備狀態，自動過濾窄幅震盪假動作，保留火力給歐美主升浪。</p>
+          </div>
+          <div class="tunnel-box" style="height:240px;">
+            <canvas id="pulse-canvas"></canvas>
+            <div style="position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;">
+              <div id="sess-pulse" style="font-family:var(--font-mono);font-size:1.4rem;font-weight:800;color:#fff;letter-spacing:0.2em;">STANDBY</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section id="pg-garage" class="pg">
+      <div class="grid-2">
+        <div class="aero-panel pad"><div class="eyebrow">PLATFORM 01</div><h3 style="margin:10px 0 8px;">MetaTrader 5 全自動版</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">一鍵掛載於 MT5 圖表，內建硬體帳號綁定與斷線自動重連保護。</p></div>
+        <div class="aero-panel pad"><div class="eyebrow">PLATFORM 02</div><h3 style="margin:10px 0 8px;">TradingView 雲端指標版</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">付款後自動授權帳號權限，直接於手機與瀏覽器查看訊號並設定快訊。</p></div>
+        <div class="aero-panel pad"><div class="eyebrow">PLATFORM 03</div><h3 style="margin:10px 0 8px;">Telegram 私人頻道機器人</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">訂閱期內自動邀請入群、到期自動移出，即時推播進出場摘要。</p></div>
+        <div class="aero-panel pad"><div class="eyebrow">PLATFORM 04</div><h3 style="margin:10px 0 8px;">自助授權管理後台</h3><p style="font-size:13px;color:var(--muted);line-height:1.7;">隨時自助查詢剩餘天數、更換綁定帳號或升級至多帳號旗艦方案。</p></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section id="pg-acquire" class="pg">
+      <div class="aero-panel pad" style="max-width:600px;margin:0 auto;">
+        <div class="eyebrow">INSTANT CHECKOUT</div>
+        <h2 class="alloy-text" style="font-size:1.9rem;margin:8px 0 18px;">啟用 VALKYRIE AERO 授權</h2>
+        <select id="v3-sel" style="width:100%;padding:12px;border-radius:8px;background:#07080a;border:1px solid var(--border);color:#fff;margin-bottom:14px;">
+          <option>GT-S 穩健巡航版 — $139 / 月</option>
+          <option>TRACK-R 競技節奏版 — $199 / 月</option>
+          <option>PROTOTYPE-X 旗艦全開 — $329 / 月</option>
+        </select>
+        <button class="btn btn-red" style="width:100%;justify-content:center;padding:13px;" onclick="document.getElementById('v3-msg').textContent='✓ 已模擬生成測試訂閱訂單，正式上線將自動寄發金鑰！'">模擬立即開通</button>
+        <div id="v3-msg" style="margin-top:14px;font-size:13px;color:#fda4af;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© VALKYRIE AERO — EDITION 03</span>
+    <span>歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。</span>
+  </footer>
+
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-pg="aero">主頁</button>
+    <button class="dock-btn" data-pg="trims">版本</button>
+    <button class="dock-btn" data-pg="sessions">時段</button>
+    <button class="dock-btn" data-pg="garage">載體</button>
+    <button class="dock-btn" data-pg="acquire">啟用</button>
+  </nav>
+
+  <script>
+    // Ambient high-speed horizontal streaks
+    const amb = document.getElementById('aero-ambient');
+    const actx = amb.getContext('2d');
+    let streaks = [];
+    function initAmb() {
+      amb.width = window.innerWidth; amb.height = window.innerHeight;
+      streaks = Array.from({ length: 24 }, () => ({
+        x: Math.random() * amb.width, y: Math.random() * amb.height,
+        len: 40 + Math.random() * 90, sp: 2 + Math.random() * 4, red: Math.random() > 0.78
+      }));
+    }
+    function loopAmb() {
+      actx.clearRect(0, 0, amb.width, amb.height);
+      streaks.forEach(s => {
+        s.x += s.sp; if (s.x > amb.width + 100) s.x = -120;
+        actx.strokeStyle = s.red ? 'rgba(255,46,76,0.28)' : 'rgba(255,255,255,0.12)';
+        actx.lineWidth = 1;
+        actx.beginPath(); actx.moveTo(s.x, s.y); actx.lineTo(s.x + s.len, s.y); actx.stroke();
+      });
+      requestAnimationFrame(loopAmb);
+    }
+    initAmb(); loopAmb();
+
+    // Intro Tachometer Sweep + Carbon Split
+    const intro = document.getElementById('intro');
+    let to = null;
+    function runTachIntro() {
+      const c = document.getElementById('intro-tach');
+      const ctx = c.getContext('2d');
+      let w = c.width = window.innerWidth, h = c.height = window.innerHeight, p = 0, raf;
+      function draw() {
+        if (intro.classList.contains('split')) { cancelAnimationFrame(raf); return; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.save(); ctx.translate(w / 2, h / 2);
+        const R = Math.min(w, h) * 0.34;
+        ctx.beginPath();
+        ctx.arc(0, 0, R, Math.PI * 0.75, Math.PI * 0.75 + p * Math.PI * 1.5);
+        ctx.strokeStyle = p > 0.75 ? '#ff2e4c' : '#e2e8f0';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+        p = Math.min(1, p + 0.028);
+        raf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function startIntro() {
+      intro.classList.remove('split');
+      runTachIntro();
+      clearTimeout(to);
+      to = setTimeout(endIntro, 1750);
+    }
+    function endIntro() { clearTimeout(to); intro.classList.add('split'); }
+    startIntro();
+
+    function goPg(id) {
+      document.querySelectorAll('.pg').forEach(p => p.classList.remove('active'));
+      document.getElementById('pg-' + id).classList.add('active');
+      document.querySelectorAll('[data-pg]').forEach(b => b.classList.toggle('active', b.dataset.pg === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => { resizeTunnel(); resizePulse(); }, 50);
+    }
+    document.querySelectorAll('[data-pg]').forEach(b => b.addEventListener('click', () => goPg(b.dataset.pg)));
+
+    // 3D Wind-Tunnel Vortex Streamlines
+    const tc = document.getElementById('tunnel-canvas');
+    const tctx = tc.getContext('2d');
+    let ptr = { x: 0.5, y: 0.5 }, tt = 0;
+    function resizeTunnel() {
+      const box = document.getElementById('tunnel-box');
+      if (!box || !box.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      tc.width = box.clientWidth * dpr; tc.height = box.clientHeight * dpr;
+      tctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    document.getElementById('tunnel-box').addEventListener('pointermove', e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      ptr.x = (e.clientX - r.left) / r.width;
+      ptr.y = (e.clientY - r.top) / r.height;
+    });
+    function animTunnel() {
+      const w = tc.clientWidth, h = tc.clientHeight;
+      if (w > 0) {
+        tctx.clearRect(0, 0, w, h);
+        for (let row = 0; row < 18; row++) {
+          const baseY = (row + 0.5) * (h / 18);
+          tctx.beginPath();
+          for (let x = 0; x <= w; x += 10) {
+            const nx = x / w;
+            const dx = nx - ptr.x, dy = (baseY / h) - ptr.y;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const deflect = Math.exp(-dist * dist * 20) * (dy >= 0 ? 58 : -58);
+            const wave = Math.sin(nx * 7 - tt * 0.14 + row * 0.35) * 6;
+            const y = baseY + deflect + wave;
+            if (x === 0) tctx.moveTo(x, y); else tctx.lineTo(x, y);
+          }
+          tctx.strokeStyle = row === 8 || row === 9 ? 'rgba(255, 46, 76, 0.85)' : 'rgba(226, 232, 240, 0.25)';
+          tctx.lineWidth = row === 8 || row === 9 ? 2 : 1;
+          tctx.stroke();
+        }
+        // glowing airfoil point at cursor
+        tctx.beginPath();
+        tctx.arc(ptr.x * w, ptr.y * h, 5, 0, Math.PI * 2);
+        tctx.fillStyle = '#ff2e4c'; tctx.fill();
+      }
+      tt++; requestAnimationFrame(animTunnel);
+    }
+    resizeTunnel(); animTunnel();
+
+    // Session Pulse Radar Canvas
+    const pc = document.getElementById('pulse-canvas');
+    const pctx = pc.getContext('2d');
+    let sessSpeed = 0.03, sessTick = 0;
+    function resizePulse() {
+      if (!pc || !pc.parentElement.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      pc.width = pc.parentElement.clientWidth * dpr;
+      pc.height = pc.parentElement.clientHeight * dpr;
+      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function animPulse() {
+      const w = pc.clientWidth, h = pc.clientHeight;
+      if (w > 0) {
+        pctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2, maxR = Math.min(w, h) * 0.44;
+        for (let i = 0; i < 4; i++) {
+          const prog = ((sessTick * sessSpeed + i * 0.25) % 1);
+          pctx.beginPath();
+          pctx.arc(cx, cy, prog * maxR, 0, Math.PI * 2);
+          pctx.strokeStyle = `rgba(255, 46, 76, ${(1 - prog) * 0.75})`;
+          pctx.lineWidth = 2;
+          pctx.stroke();
+        }
+      }
+      sessTick++; requestAnimationFrame(animPulse);
+    }
+    resizePulse(); animPulse();
+    window.addEventListener('resize', () => { initAmb(); resizeTunnel(); resizePulse(); });
+
+    const trims = [
+      { n: 'GT-S 穩健巡航版', d: '專為上班族與低干擾需求設計，降低進場頻率並放大安全緩衝空間。', b: [76, 95, 88] },
+      { n: 'TRACK-R 競技節奏版', d: '高反應突破調校，捕捉日內快速波段，適合偏好積極節奏的使用者。', b: [94, 84, 82] },
+      { n: 'PROTOTYPE-X 旗艦全開', d: '解鎖全系列雙向與跨盤口引擎，多帳號並行運作無上限。', b: [92, 92, 96] }
+    ];
+    document.querySelectorAll('#trim-btns button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#trim-btns button').forEach(x => x.classList.remove('btn-red'));
+      b.classList.add('btn-red');
+      const t = trims[parseInt(b.dataset.t)];
+      document.getElementById('tr-name').textContent = t.n;
+      document.getElementById('tr-desc').textContent = t.d;
+      [1, 2, 3].forEach((n, i) => {
+        document.getElementById('tb' + n).style.width = t.b[i] + '%';
+        document.getElementById('tb' + n + '-v').textContent = t.b[i] + '%';
+      });
+    }));
+
+    const sessions = [
+      { time: '09:00 - 16:00 GMT+8', title: '亞盤低波動蓄力模式', desc: '系統進入低頻守備狀態，自動過濾窄幅震盪假動作，保留火力給歐美主升浪。', pulse: 'STANDBY', sp: 0.015 },
+      { time: '15:00 - 23:00 GMT+8', title: '倫敦突破推進視窗', desc: '流動性急遽放大，系統自動切換為順勢突破追蹤模式，高效率捕捉方向段。', pulse: 'ENGAGED', sp: 0.032 },
+      { time: '20:30 - 04:00 GMT+8', title: '紐約黃金主戰時段', desc: '歐美重疊動能全開，雙向引擎與動態移動鎖利機制全面啟用。', pulse: 'OVERDRIVE', sp: 0.055 }
+    ];
+    document.querySelectorAll('#sess-btns button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#sess-btns button').forEach(x => x.classList.remove('btn-red'));
+      b.classList.add('btn-red');
+      const s = sessions[parseInt(b.dataset.s)];
+      document.getElementById('sess-time').textContent = s.time;
+      document.getElementById('sess-title').textContent = s.title;
+      document.getElementById('sess-desc').textContent = s.desc;
+      document.getElementById('sess-pulse').textContent = s.pulse;
+      sessSpeed = s.sp;
+    }));
+  </script>
+</body>
+</html>

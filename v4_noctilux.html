@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>NOCTILUX // 04 — 鉑金鏡面極簡建築畫廊版</title>
+  <style>
+    :root {
+      --bg: #050506;
+      --ink: #f8fafc;
+      --muted: #8b8d94;
+      --line: rgba(255, 255, 255, 0.13);
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--ink); font-family: var(--font-sans);
+      min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    .swiss-carbon {
+      background-color: #050506;
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(255,255,255,0.06), transparent 60%),
+        linear-gradient(45deg, rgba(255,255,255,0.014) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.014) 75%),
+        linear-gradient(45deg, rgba(255,255,255,0.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.012) 75%);
+      background-size: 100% 100%, 8px 8px, 8px 8px;
+      background-position: 0 0, 0 0, 4px 4px;
+    }
+
+    .frame-box {
+      position: relative;
+      border: 1px solid var(--line);
+      background: linear-gradient(160deg, rgba(255,255,255,0.05) 0%, rgba(10,10,12,0.92) 45%, #060608 100%);
+      border-radius: 4px; overflow: hidden;
+      transition: border-color 0.3s;
+    }
+    .frame-box:hover { border-color: rgba(255,255,255,0.34); }
+    .mirror-text {
+      background: linear-gradient(180deg, #ffffff 0%, #d4d4d8 58%, #52525b 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ================= INTRO: 8-BLADE MECHANICAL IRIS ================= */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #030304;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #intro.open-up { opacity: 0; transform: scale(1.1); pointer-events: none; }
+    #iris-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5, 5, 6, 0.86); backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-bar {
+      max-width: 1360px; margin: 0 auto; padding: 13px 22px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .nav-links { display: flex; gap: 28px; }
+    .nav-item {
+      background: none; border: none; color: var(--muted);
+      font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; cursor: pointer; transition: 0.2s;
+    }
+    .nav-item.active { color: #fff; text-decoration: underline; text-underline-offset: 8px; }
+
+    .btn {
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.28);
+      color: #fff; padding: 9px 16px; border-radius: 2px;
+      font-size: 12px; letter-spacing: 0.1em; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
+    }
+    .btn:hover { background: rgba(255,255,255,0.1); border-color: #fff; }
+    .btn-white { background: #fff; color: #050506; border-color: #fff; font-weight: 700; }
+
+    .mobile-dock {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+      background: rgba(8, 8, 9, 0.96); border-top: 1px solid var(--line);
+      padding: 8px 4px calc(8px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 6px 2px; font-size: 11px; letter-spacing: 0.06em; cursor: pointer;
+    }
+    .dock-btn.active { color: #fff; font-weight: 700; }
+
+    @media (max-width: 900px) {
+      .nav-links { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 66px; }
+      .nav-bar { padding: 12px 14px; }
+      .btn { padding: 8px 12px; font-size: 11px; }
+    }
+
+    main { max-width: 1360px; margin: 0 auto; padding: 34px 24px 64px; }
+    @media (max-width: 768px) { main { padding: 18px 14px 48px; } }
+
+    .sec { display: none; }
+    .sec.active { display: block; animation: archFade 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes archFade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0; border: 1px solid var(--line); }
+    .grid-split { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+    @media (max-width: 900px) { .grid-2, .grid-split { grid-template-columns: 1fr; } }
+
+    .cell { padding: clamp(22px, 4vw, 48px); border-right: 1px solid var(--line); position: relative; }
+    .cell:last-child { border-right: none; }
+    @media (max-width: 900px) { .cell { border-right: none; border-bottom: 1px solid var(--line); } }
+
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.24em; color: var(--muted); text-transform: uppercase; }
+    .sphere-box { width: 100%; height: 360px; background: #040405; position: relative; cursor: grab; touch-action: none; }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .arch-row {
+      padding: 24px 20px; border-bottom: 1px solid var(--line); cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center; transition: all 0.25s;
+    }
+    .arch-row:hover, .arch-row.active { background: rgba(255,255,255,0.07); padding-left: 28px; }
+
+    .layer-item {
+      padding: 20px; border: 1px solid var(--line); margin-bottom: 12px; cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .layer-item.active { border-color: #fff; transform: translateX(8px); background: rgba(255,255,255,0.06); box-shadow: 0 12px 30px rgba(0,0,0,0.6); }
+
+    /* Scanning border accent */
+    .scan-line {
+      height: 1px; background: linear-gradient(90deg, transparent, #fff, transparent);
+      width: 40%; position: relative; animation: scanMove 2.4s ease-in-out infinite;
+    }
+    @keyframes scanMove { 0% { left: -40%; } 100% { left: 100%; } }
+
+    footer {
+      max-width: 1360px; margin: 0 auto; padding: 24px;
+      border-top: 1px solid var(--line); font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body class="swiss-carbon">
+
+  <!-- INTRO: 8-BLADE CAMERA IRIS -->
+  <div id="intro">
+    <canvas id="iris-canvas"></canvas>
+    <div style="position:relative;z-index:2;text-align:center;">
+      <div class="eyebrow">04 // OPTICAL APERTURE</div>
+      <div class="mirror-text" style="font-size:clamp(2rem,6vw,3.4rem);font-weight:700;letter-spacing:0.28em;margin:10px 0 24px;">NOCTILUX</div>
+      <button class="btn" onclick="closeAperture()">SKIP ⟫</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-bar">
+      <div class="mirror-text" style="font-weight:700;letter-spacing:0.24em;font-size:15px;">NOCTILUX</div>
+      <nav class="nav-links">
+        <button class="nav-item active" data-s="exhibition">EXHIBITION</button>
+        <button class="nav-item" data-s="archive">ARCHIVE</button>
+        <button class="nav-item" data-s="anatomy">ANATOMY</button>
+        <button class="nav-item" data-s="editions">EDITIONS</button>
+        <button class="nav-item" data-s="reserve">RESERVE</button>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="openAperture()">▶ 重播快門</button>
+        <a href="index.html" class="btn">◫ 總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- PAGE 1 -->
+    <section id="s-exhibition" class="sec active">
+      <div class="grid-2">
+        <div class="cell">
+          <div class="eyebrow">EDITION 04 // ARCHITECTURAL CARBON</div>
+          <h1 class="mirror-text" style="font-size:clamp(2.2rem,5vw,4.2rem);font-weight:700;line-height:1.08;margin:20px 0 22px;">
+            純粹形式，<br>無聲執行。
+          </h1>
+          <p style="font-size:15px;color:var(--muted);line-height:1.85;margin-bottom:32px;max-width:440px;">
+            以建築極簡比例打造的策略展示殿堂。沒有多餘色彩與吵雜圖示，只有精密打磨的碳纖維介面與全自動交易基礎設施。
+          </p>
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <button class="btn btn-white" onclick="goSec('archive')">瀏覽策略典藏 →</button>
+            <button class="btn" onclick="goSec('anatomy')">拆解系統層次</button>
+          </div>
+        </div>
+
+        <div class="cell" style="padding:0;display:flex;flex-direction:column;">
+          <div class="sphere-box" id="sphere-box" style="flex:1;min-height:360px;">
+            <canvas id="sphere-canvas"></canvas>
+          </div>
+          <div style="overflow:hidden;background:rgba(255,255,255,0.05);"><div class="scan-line"></div></div>
+          <div style="padding:14px 20px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.18em;color:var(--muted);">
+            OPTICAL CHROME CORE // TOUCH OR MOVE TO ROTATE LIGHT &amp; RINGS
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: KINETIC SPLIT ARCHIVE -->
+    <section id="s-archive" class="sec">
+      <div class="grid-split">
+        <div class="frame-box">
+          <div style="padding:20px;border-bottom:1px solid var(--line);" class="eyebrow">SELECT STRATEGY INDEX</div>
+          <div class="arch-row active" onclick="pickArch(0, this)">
+            <div><strong>01 / NOCTILUX CORE</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">主力長波段結構引擎</div></div>
+            <span>→</span>
+          </div>
+          <div class="arch-row" onclick="pickArch(1, this)">
+            <div><strong>02 / MONO HORIZON</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">歐美開盤突破追蹤系統</div></div>
+            <span>→</span>
+          </div>
+          <div class="arch-row" onclick="pickArch(2, this)">
+            <div><strong>03 / SILENT PARITY</strong><div style="font-size:12px;color:var(--muted);margin-top:4px;">穩健雙向均衡守護版</div></div>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="frame-box" style="padding:clamp(22px,4vw,40px);display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="eyebrow" id="arch-code">INDEX 01 // SWING</div>
+            <h2 class="mirror-text" style="font-size:2.1rem;margin:10px 0 12px;" id="arch-title">NOCTILUX CORE</h2>
+            <div style="height:120px;background:#040405;border:1px solid var(--line);margin-bottom:16px;">
+              <canvas id="arch-wave"></canvas>
+            </div>
+            <p id="arch-desc" style="font-size:14px;color:var(--muted);line-height:1.85;margin-bottom:20px;">
+              追求少而精的出手品質，專注捕捉大級別波段延伸行情，適合不希望頻繁交易、追求長期從容節奏的使用者。
+            </p>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:18px;">
+            <span style="font-size:1.4rem;font-weight:700;" id="arch-price">$179 / 月</span>
+            <button class="btn btn-white" onclick="goSec('reserve')">預約授權</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3 -->
+    <section id="s-anatomy" class="sec">
+      <div class="grid-split">
+        <div>
+          <div class="layer-item active" onclick="pickLayer(0, this)"><div class="eyebrow">LAYER 01</div><h3 style="margin-top:6px;">訊號判讀核心</h3></div>
+          <div class="layer-item" onclick="pickLayer(1, this)"><div class="eyebrow">LAYER 02</div><h3 style="margin-top:6px;">動態風控裝甲</h3></div>
+          <div class="layer-item" onclick="pickLayer(2, this)"><div class="eyebrow">LAYER 03</div><h3 style="margin-top:6px;">自動化發碼閘道</h3></div>
+          <div class="layer-item" onclick="pickLayer(3, this)"><div class="eyebrow">LAYER 04</div><h3 style="margin-top:6px;">跨裝置雲端同步</h3></div>
+        </div>
+        <div class="frame-box" style="padding:clamp(26px,4vw,44px);display:flex;flex-direction:column;justify-content:center;">
+          <div class="eyebrow" id="lay-code">LAYER 01 // CORE</div>
+          <h2 class="mirror-text" style="font-size:2rem;margin:12px 0 14px;" id="lay-title">訊號判讀核心</h2>
+          <p id="lay-desc" style="font-size:15px;color:var(--muted);line-height:1.85;">
+            所有條件嚴格以「收盤確認」為基準，絕不事後重繪訊號，確保您看到的歷史呈現與實盤觸發邏輯完全一致。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4 -->
+    <section id="s-editions" class="sec">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px;">
+        <h2 class="mirror-text" style="font-size:1.8rem;">授權方案一覽</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-white" id="b-mo" onclick="setBill(1)">月度訂閱</button>
+          <button class="btn" id="b-yr" onclick="setBill(0.8)">年度方案 (-20%)</button>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="cell">
+          <div class="eyebrow">EDITION I</div>
+          <h3 style="font-size:1.5rem;margin:10px 0;">SOLO ARCHITECT</h3>
+          <div style="font-size:2.2rem;font-weight:700;margin:14px 0;" id="p-solo">$159 / 月</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:24px;">單一主力策略 + 1 組帳號綁定 + 自動版本更新推播。</p>
+          <button class="btn" onclick="goSec('reserve')">選擇 SOLO</button>
+        </div>
+        <div class="cell">
+          <div class="eyebrow">EDITION II</div>
+          <h3 style="font-size:1.5rem;margin:10px 0;">STUDIO MASTER</h3>
+          <div style="font-size:2.2rem;font-weight:700;margin:14px 0;" id="p-studio">$349 / 月</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:24px;">全館策略庫解鎖 + 5 組帳號綁定 + Telegram 即時頻道。</p>
+          <button class="btn btn-white" onclick="goSec('reserve')">選擇 STUDIO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5 -->
+    <section id="s-reserve" class="sec">
+      <div class="frame-box" style="max-width:560px;margin:0 auto;padding:36px;">
+        <div class="eyebrow">RESERVATION</div>
+        <h2 class="mirror-text" style="font-size:1.8rem;margin:10px 0 18px;">模擬預約開通</h2>
+        <input id="v4-id" type="text" placeholder="輸入您的聯絡信箱或帳號 ID"
+          style="width:100%;padding:13px;background:#050506;border:1px solid var(--line);color:#fff;margin-bottom:14px;" />
+        <button class="btn btn-white" style="width:100%;justify-content:center;padding:13px;" onclick="document.getElementById('v4-res').textContent='✓ 已模擬建立預約授權紀錄'">送出模擬預約</button>
+        <div id="v4-res" style="margin-top:14px;font-size:13px;color:#fff;"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© NOCTILUX STUDIO — EDITION 04</span>
+    <span>歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。</span>
+  </footer>
+
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-s="exhibition">展覽</button>
+    <button class="dock-btn" data-s="archive">典藏</button>
+    <button class="dock-btn" data-s="anatomy">結構</button>
+    <button class="dock-btn" data-s="editions">方案</button>
+    <button class="dock-btn" data-s="reserve">預約</button>
+  </nav>
+
+  <script>
+    // Intro: 8-Blade Mechanical Iris Aperture
+    const intro = document.getElementById('intro');
+    let tmr = null;
+    function runIrisAnim() {
+      const c = document.getElementById('iris-canvas');
+      const ctx = c.getContext('2d');
+      let w = c.width = window.innerWidth, h = c.height = window.innerHeight, prog = 0, raf;
+      function draw() {
+        if (intro.classList.contains('open-up')) { cancelAnimationFrame(raf); return; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.save(); ctx.translate(w / 2, h / 2);
+        const R = Math.min(w, h) * 0.42;
+        const blades = 8;
+        const openR = R * (0.28 + prog * 0.68);
+        for (let i = 0; i < blades; i++) {
+          const a = (i / blades) * Math.PI * 2 + prog * 0.7;
+          ctx.save(); ctx.rotate(a);
+          ctx.beginPath();
+          ctx.moveTo(openR, -R * 0.25);
+          ctx.lineTo(R * 1.4, -R * 0.6);
+          ctx.lineTo(R * 1.4, R * 0.6);
+          ctx.lineTo(openR, R * 0.25);
+          ctx.closePath();
+          ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillStyle = 'rgba(15,15,18,0.85)';
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        ctx.beginPath(); ctx.arc(0, 0, openR, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+        prog = Math.min(1, prog + 0.015);
+        raf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function openAperture() {
+      intro.classList.remove('open-up');
+      runIrisAnim();
+      clearTimeout(tmr);
+      tmr = setTimeout(closeAperture, 1850);
+    }
+    function closeAperture() { clearTimeout(tmr); intro.classList.add('open-up'); }
+    openAperture();
+
+    function goSec(id) {
+      document.querySelectorAll('.sec').forEach(s => s.classList.remove('active'));
+      document.getElementById('s-' + id).classList.add('active');
+      document.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('active', b.dataset.s === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => { resizeSphere(); resizeArchWave(); }, 50);
+    }
+    document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => goSec(b.dataset.s)));
+
+    // 3D Chrome Sphere + Orbiting Optical Rings
+    const sc = document.getElementById('sphere-canvas');
+    const sctx = sc.getContext('2d');
+    let light = { x: 0.35, y: 0.35 }, st = 0;
+    function resizeSphere() {
+      const box = document.getElementById('sphere-box');
+      if (!box || !box.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sc.width = box.clientWidth * dpr; sc.height = box.clientHeight * dpr;
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    document.getElementById('sphere-box').addEventListener('pointermove', e => {
+      const r = e.currentTarget.getBoundingClientRect();
+      light.x = (e.clientX - r.left) / r.width;
+      light.y = (e.clientY - r.top) / r.height;
+    });
+    function animSphere() {
+      const w = sc.clientWidth, h = sc.clientHeight;
+      if (w > 0) {
+        sctx.clearRect(0, 0, w, h);
+        const cx = w / 2, cy = h / 2, rad = Math.min(w, h) * 0.31;
+        const lx = cx + (light.x - 0.5) * rad * 1.2;
+        const ly = cy + (light.y - 0.5) * rad * 1.2;
+        const grad = sctx.createRadialGradient(lx, ly, rad * 0.04, cx, cy, rad);
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.25, '#d4d4d8');
+        grad.addColorStop(0.62, '#1f2229');
+        grad.addColorStop(1, '#040405');
+        sctx.beginPath(); sctx.arc(cx, cy, rad, 0, Math.PI * 2); sctx.fillStyle = grad; sctx.fill();
+
+        // 3 Orbiting optical glass rings
+        for (let r = 0; r < 3; r++) {
+          sctx.beginPath();
+          sctx.ellipse(cx, cy, rad * (1.22 + r * 0.14), rad * (0.36 + r * 0.08), st * 0.01 * (r % 2 ? -1 : 1) + (light.x - 0.5) * 0.8 + r, 0, Math.PI * 2);
+          sctx.strokeStyle = `rgba(255,255,255,${0.32 - r * 0.08})`;
+          sctx.lineWidth = r === 0 ? 1.4 : 0.9;
+          sctx.stroke();
+        }
+      }
+      st++; requestAnimationFrame(animSphere);
+    }
+    resizeSphere(); animSphere();
+
+    // Archive Morphing Wave Canvas
+    const awc = document.getElementById('arch-wave');
+    const awctx = awc.getContext('2d');
+    let waveMode = 0, awt = 0;
+    function resizeArchWave() {
+      if (!awc || !awc.parentElement.clientWidth) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      awc.width = awc.parentElement.clientWidth * dpr;
+      awc.height = awc.parentElement.clientHeight * dpr;
+      awctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function animArchWave() {
+      const w = awc.clientWidth, h = awc.clientHeight;
+      if (w > 0) {
+        awctx.clearRect(0, 0, w, h);
+        for (let k = 0; k < 4; k++) {
+          awctx.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const nx = x / w;
+            const freq = waveMode === 0 ? 3.5 : (waveMode === 1 ? 8.5 : 5.5);
+            const amp = (waveMode === 2 ? 14 : 26) * (1 - k * 0.16);
+            const y = h / 2 + Math.sin(nx * freq * Math.PI + awt * 0.06 + k * 0.7) * amp * Math.sin(nx * Math.PI);
+            if (x === 0) awctx.moveTo(x, y); else awctx.lineTo(x, y);
+          }
+          awctx.strokeStyle = `rgba(255,255,255,${0.65 - k * 0.14})`;
+          awctx.lineWidth = k === 0 ? 1.8 : 1;
+          awctx.stroke();
+        }
+      }
+      awt++; requestAnimationFrame(animArchWave);
+    }
+    resizeArchWave(); animArchWave();
+    window.addEventListener('resize', () => { resizeSphere(); resizeArchWave(); });
+
+    const archs = [
+      { c: 'INDEX 01 // SWING', t: 'NOCTILUX CORE', d: '追求少而精的出手品質，專注捕捉大級別波段延伸行情，適合不希望頻繁交易、追求長期從容節奏的使用者。', p: '$179 / 月' },
+      { c: 'INDEX 02 // INTRADAY', t: 'MONO HORIZON', d: '針對歐美開盤動能高峰打造的結構突破系統，當盤勢脫離盤整區間即快速跟進，並嚴守當日風險底線。', p: '$199 / 月' },
+      { c: 'INDEX 03 // BALANCED', t: 'SILENT PARITY', d: '結合順勢與回檔承接的雙引擎架構，適合希望長期平滑運行、不受單一市場風格影響的用戶。', p: '$269 / 月' }
+    ];
+    function pickArch(i, el) {
+      document.querySelectorAll('.arch-row').forEach(r => r.classList.remove('active'));
+      el.classList.add('active');
+      waveMode = i;
+      document.getElementById('arch-code').textContent = archs[i].c;
+      document.getElementById('arch-title').textContent = archs[i].t;
+      document.getElementById('arch-desc').textContent = archs[i].d;
+      document.getElementById('arch-price').textContent = archs[i].p;
+    }
+
+    const layers = [
+      { c: 'LAYER 01 // CORE', t: '訊號判讀核心', d: '所有條件嚴格以「收盤確認」為基準，絕不事後重繪訊號，確保您看到的歷史呈現與實盤觸發邏輯完全一致。' },
+      { c: 'LAYER 02 // SHIELD', t: '動態風控裝甲', d: '每筆訂單皆自動計算固定保護距離與移動鎖利區間，杜絕無止損曝險與人為猶豫。' },
+      { c: 'LAYER 03 // VAULT', t: '自動化發碼閘道', d: '與金流系統無縫串接，付款成功即自動寄送授權序號，退款或到期則自動回收權限。' },
+      { c: 'LAYER 04 // SYNC', t: '跨裝置雲端同步', d: '無論使用電腦桌面、平板或手機，都能透過專屬後台與通知頻道即時掌握策略狀態。' }
+    ];
+    function pickLayer(i, el) {
+      document.querySelectorAll('.layer-item').forEach(l => l.classList.remove('active'));
+      el.classList.add('active');
+      document.getElementById('lay-code').textContent = layers[i].c;
+      document.getElementById('lay-title').textContent = layers[i].t;
+      document.getElementById('lay-desc').textContent = layers[i].d;
+    }
+
+    function setBill(mult) {
+      document.getElementById('b-mo').classList.toggle('btn-white', mult === 1);
+      document.getElementById('b-yr').classList.toggle('btn-white', mult !== 1);
+      document.getElementById('p-solo').textContent = `$${Math.round(159 * mult)} / 月`;
+      document.getElementById('p-studio').textContent = `$${Math.round(349 * mult)} / 月`;
+    }
+  </script>
+</body>
+</html>
