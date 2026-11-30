@@ -6,8 +6,8 @@
   <title>AETHER // 旗艦 3D 粒子雕塑黑曜網站 (1080p+ HD)</title>
   <style>
     :root {
-      --bg: #020306;
-      --carbon-base: #05060a;
+      --bg: #000000;
+      --carbon-base: #000000;
       --ink: #f8fafc;
       --silver: #cbd5e1;
       --muted: #7c8598;
@@ -21,7 +21,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
-      background: var(--bg);
+      background: #000000;
       color: var(--ink);
       font-family: var(--font-sans);
       min-height: 100vh;
@@ -30,17 +30,10 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Ultra-fine 1080p+ Micro-Carbon Weave + Deep Cobalt Atmospheric Horizon */
+    /* Pure Pitch-Black Backdrop */
     .hd-carbon-bg {
       position: fixed; inset: 0; z-index: 0; pointer-events: none;
-      background-color: #020306;
-      background-image:
-        radial-gradient(ellipse 90% 42% at 50% -6%, rgba(59, 130, 246, 0.24), rgba(30, 58, 138, 0.08) 45%, transparent 75%),
-        radial-gradient(circle at 50% 48%, rgba(147, 197, 253, 0.06), transparent 55%),
-        linear-gradient(45deg, rgba(255,255,255,0.015) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.015) 75%),
-        linear-gradient(45deg, rgba(255,255,255,0.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.012) 75%);
-      background-size: 100% 100%, 100% 100%, 4px 4px, 4px 4px;
-      background-position: 0 0, 0 0, 0 0, 2px 2px;
+      background: #000000;
     }
 
     /* Persistent Fullscreen 1080p+ 3D Particle WebGL-like Canvas */
@@ -56,9 +49,7 @@
     /* ================= CINEMATIC PRELOADER (00 -> 100 SERIF) ================= */
     #preloader {
       position: fixed; inset: 0; z-index: 9999;
-      background:
-        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 65%),
-        #020204;
+      background: #000000;
       display: flex; flex-direction: column; justify-content: space-between;
       padding: clamp(24px, 5vw, 48px);
       transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1s;
@@ -548,78 +539,95 @@
       const horizon = new Float32Array(COUNT * 3);
 
       for (let i = 0; i < COUNT; i++) {
-        // --- SHAPE 0: SCULPTED HUMAN BUST (LIDAR CONTOUR SCAN) ---
+        // --- SHAPE 0: ANATOMICAL FIBONACCI HUMAN BUST ---
         let bx = 0, by = 0, bz = 0, bl = 0.35;
-        if (i < 16200) {
-          // Structured contour rings for crisp, non-muddy 3D scan definition
-          const ringIdx = Math.floor(i / 135);
-          const totalRings = 120;
-          const v = ringIdx / (totalRings - 1); // 0 (crown) -> 1 (shoulders)
-          const u = ((i % 135) / 135) * Math.PI * 2 + (ringIdx * 0.025);
-          const jitter = (Math.random() - 0.5) * 0.008;
+        if (i < 10800) {
+          const idx = i, n = 10800;
+          const rNorm = Math.sqrt((idx + 0.5) / n);
+          const theta = idx * 2.39996323;
+          const ux = rNorm * Math.cos(theta);
+          const uy = rNorm * Math.sin(theta);
 
-          if (v < 0.62) {
-            // Head & Face (v: 0..0.62 mapped to phi: 0.05..2.85)
-            const tHead = v / 0.62;
-            const phi = 0.08 + tHead * 2.65;
-            const sinP = Math.sin(phi), cosP = Math.cos(phi);
-            // Jawline taper below cheekbones
-            const jawTaper = cosP < 0 ? 1.0 - Math.pow(-cosP, 1.3) * 0.34 : 1.0;
-            let rx = 0.56 * jawTaper;
-            let ry = 0.80;
-            let rz = 0.66 * (cosP < -0.2 ? 0.88 : 1.0);
+          const yHead = uy * 0.64 + 0.20;
+          const widthEnv = uy >= 0
+            ? (1.0 - Math.pow(uy, 3.2) * 0.16)
+            : (1.0 - Math.pow(-uy, 1.85) * 0.42);
+          bx = ux * 0.51 * widthEnv + (Math.random() - 0.5) * 0.004;
+          by = yHead + (Math.random() - 0.5) * 0.004;
 
-            bx = rx * sinP * Math.cos(u) + jitter;
-            by = ry * cosP + 0.24 + jitter;
-            bz = rz * sinP * Math.sin(u);
+          const rSq = Math.min(0.99, ux * ux + uy * uy);
+          bz = Math.sqrt(1.0 - rSq) * 0.54 * (uy < -0.25 ? (1.0 - (-uy - 0.25) * 0.20) : 1.0);
 
-            // Front face anatomical sculpting (z > 0, sin(u) > 0)
-            if (bz > 0.05) {
-              const fx = bx, fy = by - 0.24;
-              // Supraorbital brow ridge
-              const brow = Math.exp(-Math.pow((fy - 0.14) / 0.07, 2)) * Math.exp(-Math.pow(fx / 0.34, 2)) * 0.08;
-              // Recessed eye sockets
-              const eyeL = Math.exp(-(Math.pow((fx + 0.17) / 0.095, 2) + Math.pow((fy - 0.06) / 0.065, 2))) * 0.10;
-              const eyeR = Math.exp(-(Math.pow((fx - 0.17) / 0.095, 2) + Math.pow((fy - 0.06) / 0.065, 2))) * 0.10;
-              // Sculpted nasal bridge & tip
-              const nose = Math.exp(-Math.pow(fx / (0.055 + Math.max(0, -fy) * 0.12), 2)) *
-                           Math.exp(-Math.pow((fy + 0.02) / 0.17, 2)) * 0.16;
-              // Cheekbone lift
-              const cheek = (Math.exp(-(Math.pow((fx + 0.24) / 0.12, 2) + Math.pow((fy + 0.10) / 0.09, 2))) +
-                             Math.exp(-(Math.pow((fx - 0.24) / 0.12, 2) + Math.pow((fy + 0.10) / 0.09, 2)))) * 0.055;
-              // Lips & chin prominence
-              const lips = Math.exp(-(Math.pow(fx / 0.12, 2) + Math.pow((fy + 0.26) / 0.05, 2))) * 0.065;
-              const chin = Math.exp(-(Math.pow(fx / 0.13, 2) + Math.pow((fy + 0.44) / 0.08, 2))) * 0.075;
-              bz += brow - eyeL - eyeR + nose + cheek + lips + chin;
-              bl = Math.min(1.0, 0.35 + (bz * 0.85) + (nose + brow + cheek) * 2.2);
-            } else {
-              bl = 0.12 + Math.max(0, bx) * 0.35;
-            }
-          } else if (v < 0.77) {
-            // Neck cylinder
-            const tNeck = (v - 0.62) / 0.15;
-            const r = 0.22 + tNeck * 0.05;
-            bx = r * Math.cos(u) + jitter;
-            by = -0.46 - tNeck * 0.36;
-            bz = r * 0.92 * Math.sin(u);
-            bl = bz > 0 ? 0.42 : 0.15;
+          const fx = bx, fy = by;
+          const brow = Math.exp(-Math.pow((fy - 0.23) / 0.044, 2)) * Math.exp(-Math.pow(fx / 0.30, 2)) * 0.07;
+          const eyeL = Math.exp(-(Math.pow((fx + 0.15) / 0.074, 2) + Math.pow((fy - 0.145) / 0.045, 2)));
+          const eyeR = Math.exp(-(Math.pow((fx - 0.15) / 0.074, 2) + Math.pow((fy - 0.145) / 0.045, 2)));
+          const eyeSocket = Math.min(1, eyeL + eyeR);
+          const irisL = Math.exp(-(Math.pow((fx + 0.15) / 0.020, 2) + Math.pow((fy - 0.145) / 0.020, 2)));
+          const irisR = Math.exp(-(Math.pow((fx - 0.15) / 0.020, 2) + Math.pow((fy - 0.145) / 0.020, 2)));
+
+          const inNoseY = fy > -0.07 && fy < 0.22;
+          const noseRamp = inNoseY ? Math.pow((0.22 - fy) / 0.29, 0.85) : 0;
+          const noseTipCut = fy < -0.025 ? Math.exp(-Math.pow((fy + 0.025) / 0.020, 2)) : 1.0;
+          const noseWidth = 0.036 + Math.max(0, 0.15 - fy) * 0.13;
+          const nose = Math.exp(-Math.pow(fx / noseWidth, 2)) * noseRamp * noseTipCut * 0.17;
+          const nostrils = (Math.exp(-(Math.pow((fx + 0.056) / 0.026, 2) + Math.pow((fy + 0.035) / 0.018, 2))) +
+                            Math.exp(-(Math.pow((fx - 0.056) / 0.026, 2) + Math.pow((fy + 0.035) / 0.018, 2)))) * 0.038;
+
+          const cheek = (Math.exp(-(Math.pow((fx + 0.23) / 0.095, 2) + Math.pow((fy - 0.02) / 0.07, 2))) +
+                         Math.exp(-(Math.pow((fx - 0.23) / 0.095, 2) + Math.pow((fy - 0.02) / 0.07, 2)))) * 0.055;
+          const hollowCheek = (Math.exp(-(Math.pow((fx + 0.22) / 0.085, 2) + Math.pow((fy + 0.14) / 0.075, 2))) +
+                               Math.exp(-(Math.pow((fx - 0.22) / 0.085, 2) + Math.pow((fy + 0.14) / 0.075, 2)))) * 0.03;
+
+          const lipUp = Math.exp(-(Math.pow(fx / 0.095, 2) + Math.pow((fy + 0.145) / 0.022, 2))) * 0.05;
+          const mouthPart = Math.exp(-(Math.pow(fx / 0.095, 2) + Math.pow((fy + 0.175) / 0.012, 2)));
+          const lipLow = Math.exp(-(Math.pow(fx / 0.085, 2) + Math.pow((fy + 0.206) / 0.024, 2))) * 0.048;
+          const mentoCrease = Math.exp(-(Math.pow(fx / 0.10, 2) + Math.pow((fy + 0.26) / 0.022, 2))) * 0.032;
+          const chin = Math.exp(-(Math.pow(fx / 0.13, 2) + Math.pow((fy + 0.35) / 0.068, 2))) * 0.062;
+
+          bz += brow - eyeSocket * 0.11 + nose + nostrils + cheek - hollowCheek + lipUp - mouthPart * 0.04 + lipLow - mentoCrease + chin;
+
+          const rim = Math.pow(rNorm, 2.4) * 0.24;
+          const feat = brow * 5.2 + nose * 5.0 + cheek * 4.0 + (lipUp + lipLow) * 5.5 + chin * 4.0 + (irisL + irisR) * 0.55;
+          bl = Math.min(1.0, Math.max(0.02, (0.34 + feat + rim) * (1 - eyeSocket * 0.88 + (irisL + irisR) * 0.55) * (1 - mouthPart * 0.80)));
+        } else if (i < 13900) {
+          const idx = i - 10800, n = 3100;
+          const rNorm = Math.sqrt((idx + 0.5) / n);
+          const theta = idx * 2.39996323;
+          const ux = rNorm * Math.cos(theta), uy = rNorm * Math.sin(theta);
+          bx = ux * 0.51 * (uy < 0 ? (1.0 - Math.pow(-uy, 1.5) * 0.28) : (1.0 - Math.pow(uy, 3.2) * 0.16));
+          by = uy * 0.60 + 0.26;
+          const rSq = Math.min(0.99, ux * ux + uy * uy);
+          bz = -Math.sqrt(1.0 - rSq) * 0.64;
+          bl = 0.08 + Math.pow(rNorm, 1.8) * 0.36;
+        } else if (i < 15600) {
+          const tN = Math.random(), u = Math.random() * Math.PI * 2;
+          const r = 0.235 + tN * 0.05;
+          bx = r * Math.cos(u);
+          by = -0.32 - tN * 0.48;
+          bz = -0.10 + r * 0.90 * Math.sin(u);
+          if (bz > -0.08) {
+            const vDist = Math.abs(Math.abs(bx) - (0.17 - tN * 0.12));
+            const mRidge = Math.exp(-Math.pow(vDist / 0.036, 2)) * 0.022;
+            bz += mRidge;
+            bl = 0.30 + mRidge * 16 + Math.max(0, bx) * 0.30;
           } else {
-            // Classical sculpted shoulders & chest
-            const tSh = (v - 0.77) / 0.23;
-            const spread = 0.28 + Math.pow(tSh, 0.72) * 0.86;
-            bx = spread * Math.cos(u) + jitter;
-            by = -0.82 - tSh * 0.46 - Math.abs(Math.cos(u)) * tSh * 0.14;
-            bz = spread * 0.42 * Math.sin(u);
-            bl = (bz > 0 ? 0.52 : 0.18) + (1 - tSh) * 0.22;
+            bl = 0.08;
           }
+        } else if (i < 17700) {
+          const tS = Math.sqrt(Math.random()), u = Math.random() * Math.PI * 2;
+          const spreadX = 0.27 + Math.sin(tS * Math.PI * 0.5) * 0.85;
+          const spreadZ = 0.21 + Math.sin(tS * Math.PI * 0.5) * 0.22;
+          bx = spreadX * Math.cos(u);
+          const trapSlope = Math.abs(Math.cos(u)) * 0.16 * Math.pow(tS, 0.8);
+          by = -0.75 - tS * 0.44 - trapSlope;
+          bz = -0.10 + spreadZ * Math.sin(u);
+          const clav = bz > -0.05 ? Math.exp(-Math.pow((by + 0.84 + Math.abs(bx) * 0.04) / 0.035, 2)) * 0.03 : 0;
+          bz += clav;
+          bl = (bz > -0.06 ? 0.48 : 0.12) + clav * 15 + (1 - tS) * 0.24 + Math.max(0, bx) * 0.20;
         } else {
-          // Sparse distant background stars (sharp tiny pinpoints)
-          const r = 1.9 + Math.random() * 2.3;
-          const a = Math.random() * Math.PI * 2;
-          bx = Math.cos(a) * r;
-          by = (Math.random() - 0.5) * 2.4;
-          bz = Math.sin(a) * r;
-          bl = 0.25;
+          const r = 2.0 + Math.random() * 2.0, a = Math.random() * Math.PI * 2;
+          bx = Math.cos(a) * r; by = (Math.random() - 0.5) * 2.2; bz = Math.sin(a) * r; bl = 0.30;
         }
         bust[i * 3] = bx; bust[i * 3 + 1] = by; bust[i * 3 + 2] = bz;
         bustLight[i] = bl;
