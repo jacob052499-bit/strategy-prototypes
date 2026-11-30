@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>AETHER // 旗艦 3D 粒子雕塑黑曜網站 (1080p+ HD)</title>
+  <style>
+    :root {
+      --bg: #020306;
+      --carbon-base: #05060a;
+      --ink: #f8fafc;
+      --silver: #cbd5e1;
+      --muted: #7c8598;
+      --cobalt: #3b82f6;
+      --ice: #93c5fd;
+      --line: rgba(255, 255, 255, 0.11);
+      --font-serif: "Cormorant Garamond", "Playfair Display", "Noto Serif TC", Georgia, serif;
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Ultra-fine 1080p+ Micro-Carbon Weave + Deep Cobalt Atmospheric Horizon */
+    .hd-carbon-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background-color: #020306;
+      background-image:
+        radial-gradient(ellipse 90% 42% at 50% -6%, rgba(59, 130, 246, 0.24), rgba(30, 58, 138, 0.08) 45%, transparent 75%),
+        radial-gradient(circle at 50% 48%, rgba(147, 197, 253, 0.06), transparent 55%),
+        linear-gradient(45deg, rgba(255,255,255,0.015) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.015) 75%),
+        linear-gradient(45deg, rgba(255,255,255,0.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.012) 75%);
+      background-size: 100% 100%, 100% 100%, 4px 4px, 4px 4px;
+      background-position: 0 0, 0 0, 0 0, 2px 2px;
+    }
+
+    /* Persistent Fullscreen 1080p+ 3D Particle WebGL-like Canvas */
+    #scene-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      touch-action: pan-y;
+    }
+
+    /* ================= CINEMATIC PRELOADER (00 -> 100 SERIF) ================= */
+    #preloader {
+      position: fixed; inset: 0; z-index: 9999;
+      background:
+        radial-gradient(ellipse 80% 40% at 50% 0%, rgba(59, 130, 246, 0.14), transparent 65%),
+        #020204;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: clamp(24px, 5vw, 48px);
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), visibility 1s;
+    }
+    #preloader.done {
+      opacity: 0;
+      transform: scale(1.06);
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .pre-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; color: var(--muted);
+    }
+    .pre-center {
+      display: grid; place-items: center; text-align: center;
+    }
+    .pre-counter {
+      font-family: var(--font-serif);
+      font-size: clamp(5.5rem, 18vw, 13rem);
+      font-weight: 400;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 55%, #475569 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 40px rgba(147, 197, 253, 0.22));
+    }
+    .pre-bottom { width: 100%; }
+    .pre-caption {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.16em;
+      color: var(--silver); margin-bottom: 12px;
+    }
+    .pre-track {
+      width: 100%; height: 2px; background: rgba(255,255,255,0.12); overflow: hidden;
+    }
+    .pre-fill {
+      width: 0%; height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #ffffff);
+      box-shadow: 0 0 20px rgba(147, 197, 253, 0.9);
+      transition: width 0.06s linear;
+    }
+
+    /* ================= HEADER & NAV ================= */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      padding: 16px clamp(16px, 4vw, 42px);
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      background: linear-gradient(180deg, rgba(2,3,6,0.82) 0%, rgba(2,3,6,0) 100%);
+      pointer-events: none;
+    }
+    header > * { pointer-events: auto; }
+
+    .coord-pill {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.18em;
+      color: var(--silver); opacity: 0.8;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: #60a5fa;
+      box-shadow: 0 0 10px #60a5fa; animation: pulseDot 2s infinite;
+    }
+    @keyframes pulseDot { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .nav-capsule {
+      display: flex; gap: 4px; padding: 4px; border-radius: 999px;
+      background: rgba(10, 12, 18, 0.72);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.14);
+    }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; letter-spacing: 0.05em;
+      cursor: pointer; transition: all 0.25s;
+    }
+    .nav-btn:hover { color: #fff; }
+    .nav-btn.active {
+      background: rgba(255,255,255,0.14); color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
+    .pill-btn {
+      padding: 9px 16px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.24);
+      background: rgba(12, 14, 20, 0.72); backdrop-filter: blur(14px);
+      color: #fff; cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; gap: 6px; transition: all 0.25s;
+    }
+    .pill-btn:hover { border-color: rgba(255,255,255,0.65); transform: translateY(-1px); }
+    .pill-white {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      color: #040508; border: none; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(147, 197, 253, 0.22);
+    }
+
+    /* Mobile Bottom Capsule Dock */
+    .mobile-dock {
+      display: none; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 150;
+      background: rgba(8, 10, 16, 0.88);
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255,255,255,0.18); border-radius: 999px;
+      padding: 6px; grid-template-columns: repeat(5, 1fr);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.9);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 2px; border-radius: 999px; font-size: 11px; cursor: pointer; transition: 0.2s;
+    }
+    .dock-btn.active { background: rgba(59,130,246,0.22); color: #fff; font-weight: 600; }
+
+    @media (max-width: 920px) {
+      .nav-capsule, .coord-pill { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 84px; }
+    }
+
+    /* ================= VIEWS OVERLAYING THE 3D STAGE ================= */
+    main {
+      position: relative; z-index: 10;
+      min-height: 100vh;
+      pointer-events: none;
+    }
+    .view {
+      display: none;
+      min-height: 100vh;
+      padding: 84px clamp(16px, 4vw, 48px) 90px;
+      pointer-events: none;
+    }
+    .view.active {
+      display: flex; flex-direction: column; justify-content: space-between;
+      animation: viewIn 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes viewIn {
+      from { opacity: 0; transform: translateY(16px); filter: blur(4px); }
+      to { opacity: 1; transform: translateY(0); filter: blur(0); }
+    }
+    .view button, .view a, .view .glass-card, .view input, .view select { pointer-events: auto; }
+
+    /* Hero Split Typography (Matching Reference 00:02-00:03) */
+    .hero-split {
+      flex: 1;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 20px 0;
+    }
+    .hero-word {
+      font-size: clamp(1.35rem, 3.2vw, 2.7rem);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 65%, #64748b 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      text-shadow: 0 0 36px rgba(147, 197, 253, 0.22);
+    }
+    @media (max-width: 768px) {
+      .hero-split {
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: flex-start;
+        padding-bottom: 24px;
+        gap: 10px;
+      }
+      .hero-word { font-size: 1.5rem; letter-spacing: 0.18em; }
+    }
+
+    .hero-bottom {
+      display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 20px;
+    }
+    .hero-desc {
+      max-width: 420px; font-size: 14px; line-height: 1.75; color: var(--silver);
+    }
+
+    /* Glassmorphic Carbon Cards for Views 2-5 */
+    .glass-card {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.01) 45%, rgba(0,0,0,0.55) 100%),
+        rgba(8, 10, 15, 0.72);
+      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: clamp(22px, 3vw, 34px);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 28px 60px rgba(0,0,0,0.82);
+      transition: transform 0.35s ease, border-color 0.35s ease;
+    }
+    .glass-card:hover { border-color: rgba(147, 197, 253, 0.42); transform: translateY(-2px); }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+    @media (max-width: 900px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.24em;
+      color: var(--ice); text-transform: uppercase;
+    }
+    .chrome-title {
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 55%, #64748b 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    .bar-track { height: 4px; background: rgba(255,255,255,0.08); border-radius: 99px; overflow: hidden; margin-top: 8px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, #3b82f6, #ffffff); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    .keycard-3d {
+      aspect-ratio: 1.62 / 1; border-radius: 20px; padding: 26px;
+      background:
+        radial-gradient(circle at var(--kx, 25%) var(--ky, 20%), rgba(147,197,253,0.22), transparent 50%),
+        linear-gradient(135deg, #161b26 0%, #07080d 55%, #111520 100%);
+      border: 1px solid rgba(147,197,253,0.34);
+      box-shadow: 0 32px 64px rgba(0,0,0,0.9), inset 0 1px 0 rgba(255,255,255,0.35);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transform-style: preserve-3d; transition: transform 0.14s ease-out;
+    }
+
+    .modal-bg {
+      position: fixed; inset: 0; z-index: 300; background: rgba(2,3,6,0.82); backdrop-filter: blur(16px);
+      display: none; align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-bg.open { display: flex; }
+  </style>
+</head>
+<body>
+
+  <div class="hd-carbon-bg"></div>
+  <canvas id="scene-canvas"></canvas>
+
+  <!-- PRELOADER (00 -> 100) -->
+  <div id="preloader">
+    <div class="pre-top">
+      <span>AETHER // OBSIDIAN EDITION</span>
+      <span>1080P+ HD RENDERING</span>
+    </div>
+    <div class="pre-center">
+      <div class="pre-counter" id="pre-num">00</div>
+    </div>
+    <div class="pre-bottom">
+      <div class="pre-caption">
+        <span>Preparing for launch</span>
+        <span id="pre-pct">00%</span>
+      </div>
+      <div class="pre-track"><div class="pre-fill" id="pre-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="coord-pill">
+      <span class="live-dot"></span>
+      <span>AETHER STUDIO // BLACK CARBON</span>
+    </div>
+
+    <nav class="nav-capsule">
+      <button class="nav-btn active" data-view="hero">總覽雕塑</button>
+      <button class="nav-btn" data-view="orbital">光環架構</button>
+      <button class="nav-btn" data-view="vault">策略核心</button>
+      <button class="nav-btn" data-view="ecosystem">跨端同步</button>
+      <button class="nav-btn" data-view="access">會員授權</button>
+    </nav>
+
+    <div class="hdr-actions">
+      <button class="pill-btn" onclick="replayPreloader()">▶ 重播過場</button>
+      <a href="index.html" class="pill-btn">◫ 總覽</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- VIEW 1: 3D PARTICLE BUST HERO (ENVISION / MATERIALIZE) -->
+    <section id="view-hero" class="view active">
+      <div style="height:20px;"></div>
+
+      <div class="hero-split">
+        <div class="hero-word">ENVISION</div>
+        <div class="hero-word">MATERIALIZE</div>
+      </div>
+
+      <div class="hero-bottom">
+        <div>
+          <div class="eyebrow" style="margin-bottom:10px;">DRAG OR TOUCH TO ROTATE 3D SCULPTURE</div>
+          <p class="hero-desc">
+            將冷靜、紀律與自動執行化為純粹工藝。結帳即自動發碼、帳號自助換綁、24/5 雲端監控——為高標準策略用戶打造的黑曜旗艦體驗。
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="pill-btn pill-white" onclick="switchView('access')">Start a license →</button>
+          <button class="pill-btn" onclick="switchView('orbital')">Discover more</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: ORBITAL RINGS MORPH (MATCHING 00:05) -->
+    <section id="view-orbital" class="view">
+      <div style="max-width:560px;margin-top:auto;margin-bottom:auto;">
+        <div class="glass-card">
+          <div class="eyebrow" style="margin-bottom:10px;">02 // ORBITAL ARCHITECTURE</div>
+          <h2 class="chrome-title" style="font-size:clamp(1.7rem,3.6vw,2.6rem);margin-bottom:14px;">粒子重組為零阻礙軌道</h2>
+          <p style="font-size:14px;color:var(--silver);line-height:1.85;margin-bottom:22px;">
+            當您切換至此頁面，背景的三千餘顆高畫質光粒子已即時從雕塑形態重組為雙層傾斜光環，象徵全天候無間斷的策略運作閉環。
+          </p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="pill-btn pill-white" onclick="switchView('vault')">檢視策略核心 →</button>
+            <button class="pill-btn" onclick="morphBurst()">✦ 觸發粒子脈衝</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: STRATEGY VAULT (TORUS FIELD) -->
+    <section id="view-vault" class="view">
+      <div style="margin-top:auto;margin-bottom:auto;">
+        <div style="margin-bottom:22px;">
+          <div class="eyebrow">03 // CURATED ENGINES</div>
+          <h2 class="chrome-title" style="font-size:clamp(1.8rem,3.5vw,2.6rem);margin-top:6px;">三大精選策略核心</h2>
+        </div>
+
+        <div class="grid-3">
+          <div class="glass-card">
+            <div class="eyebrow">SWING // H1</div>
+            <h3 class="chrome-title" style="font-size:1.5rem;margin:10px 0;">AETHER TREND</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.75;margin-bottom:16px;">專注中長線趨勢延伸，自動過濾震盪雜訊並動態上移保護位。</p>
+            <div style="font-size:12px;margin-bottom:14px;">趨勢延伸力 93%<div class="bar-track"><div class="bar-fill" style="width:93%;"></div></div></div>
+            <button class="pill-btn pill-white" style="width:100%;justify-content:center;" onclick="switchView('access')">配置此授權</button>
+          </div>
+
+          <div class="glass-card">
+            <div class="eyebrow">INTRADAY // M15</div>
+            <h3 class="chrome-title" style="font-size:1.5rem;margin:10px 0;">COBALT PULSE</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.75;margin-bottom:16px;">鎖定歐美開盤動能高峰切入突破，嚴守單日風險防線。</p>
+            <div style="font-size:12px;margin-bottom:14px;">反應速度 95%<div class="bar-track"><div class="bar-fill" style="width:95%;"></div></div></div>
+            <button class="pill-btn pill-white" style="width:100%;justify-content:center;" onclick="switchView('access')">配置此授權</button>
+          </div>
+
+          <div class="glass-card">
+            <div class="eyebrow">BALANCED // 24/5</div>
+            <h3 class="chrome-title" style="font-size:1.5rem;margin:10px 0;">OBSIDIAN SHIELD</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.75;margin-bottom:16px;">雙向均衡節奏引擎，適合追求平穩運行體驗與低回撤控制者。</p>
+            <div style="font-size:12px;margin-bottom:14px;">防禦穩定度 94%<div class="bar-track"><div class="bar-fill" style="width:94%;"></div></div></div>
+            <button class="pill-btn pill-white" style="width:100%;justify-content:center;" onclick="switchView('access')">配置此授權</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: AUTOMATION ECOSYSTEM (GEODESIC SPHERE) -->
+    <section id="view-ecosystem" class="view">
+      <div style="margin-top:auto;margin-bottom:auto;">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="eyebrow">01 / INSTANT KEY</div>
+            <h3 class="chrome-title" style="font-size:1.4rem;margin:10px 0;">零等待自動發碼</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.8;">付款完成即由雲端系統自動生成序號並寄達信箱，無需人工客服開通。</p>
+          </div>
+          <div class="glass-card">
+            <div class="eyebrow">02 / SELF-BIND</div>
+            <h3 class="chrome-title" style="font-size:1.4rem;margin:10px 0;">帳號自助換綁</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.8;">更換電腦或交易帳號時，手機登入會員中心一鍵解綁重配。</p>
+          </div>
+          <div class="glass-card">
+            <div class="eyebrow">03 / MOBILE SYNC</div>
+            <h3 class="chrome-title" style="font-size:1.4rem;margin:10px 0;">手機即時推播</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.8;">支援 Telegram 私有頻道自動邀請與即時進出場狀態通知。</p>
+          </div>
+          <div class="glass-card">
+            <div class="eyebrow">04 / UPDATES</div>
+            <h3 class="chrome-title" style="font-size:1.4rem;margin:10px 0;">版本自動推播</h3>
+            <p style="font-size:13px;color:var(--silver);line-height:1.8;">新版本發布時自動通知有效會員下載升級，維持最佳運作狀態。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: ACCESS & 3D CARD (HORIZON ARC) -->
+    <section id="view-access" class="view">
+      <div style="margin-top:auto;margin-bottom:auto;">
+        <div class="grid-2" style="align-items:center;">
+          <div class="glass-card">
+            <div class="eyebrow" style="margin-bottom:8px;">05 // MEMBERSHIP ACCESS</div>
+            <h2 class="chrome-title" style="font-size:1.8rem;margin-bottom:18px;">啟用您的旗艦授權</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px;" id="v6-tiers">
+              <button class="pill-btn pill-white" data-p="169" data-n="AETHER SOLO · 1 Account">SOLO $169/月</button>
+              <button class="pill-btn" data-p="349" data-n="AETHER STUDIO · 5 Accounts">STUDIO $349/月</button>
+            </div>
+            <input id="v6-email" type="email" placeholder="接收授權金鑰之 Email"
+              style="width:100%;padding:13px 16px;border-radius:12px;background:rgba(2,3,6,0.85);border:1px solid var(--line);color:#fff;margin-bottom:14px;" />
+            <button class="pill-btn pill-white" style="width:100%;justify-content:center;padding:13px;" onclick="openDemoModal()">
+              模擬開通並發送測試金鑰
+            </button>
+            <p style="font-size:11px;color:var(--muted);margin-top:14px;line-height:1.6;">
+              歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。
+            </p>
+          </div>
+
+          <div style="perspective:1000px;">
+            <div class="keycard-3d" id="tilt-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="chrome-title" style="font-weight:700;letter-spacing:0.22em;font-size:13px;">AETHER // OBSIDIAN</span>
+                <span class="eyebrow">1080P EDITION</span>
+              </div>
+              <div>
+                <div class="eyebrow" id="v6-card-name">AETHER SOLO · 1 Account</div>
+                <div class="chrome-title" style="font-size:clamp(1.8rem,4vw,2.6rem);font-weight:700;margin-top:6px;" id="v6-card-price">$169 / mo</div>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:11px;color:var(--silver);">
+                <span>AUTO-LICENSE READY</span><span>TOUCH OR MOVE TO TILT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE DOCK -->
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-view="hero">雕塑</button>
+    <button class="dock-btn" data-view="orbital">光環</button>
+    <button class="dock-btn" data-view="vault">策略</button>
+    <button class="dock-btn" data-view="ecosystem">同步</button>
+    <button class="dock-btn" data-view="access">授權</button>
+  </nav>
+
+  <!-- DEMO MODAL -->
+  <div class="modal-bg" id="demo-modal" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="glass-card" style="max-width:440px;width:100%;">
+      <div class="eyebrow">SANDBOX PROVISIONED</div>
+      <h3 class="chrome-title" style="font-size:1.5rem;margin:10px 0;">模擬授權已核發</h3>
+      <p id="modal-msg" style="font-size:13px;color:var(--silver);line-height:1.75;margin-bottom:18px;"></p>
+      <button class="pill-btn pill-white" style="width:100%;justify-content:center;" onclick="document.getElementById('demo-modal').classList.remove('open')">完成</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. PRELOADER (00 -> 100) =================
+    const preEl = document.getElementById('preloader');
+    const preNum = document.getElementById('pre-num');
+    const prePct = document.getElementById('pre-pct');
+    const preFill = document.getElementById('pre-fill');
+    let preTimer = null;
+
+    function replayPreloader() {
+      preEl.classList.remove('done');
+      let v = 0;
+      clearInterval(preTimer);
+      preTimer = setInterval(() => {
+        v += v < 70 ? 4 : (v < 92 ? 3 : 2);
+        if (v >= 100) {
+          v = 100;
+          clearInterval(preTimer);
+          preNum.textContent = '100';
+          prePct.textContent = '100%';
+          preFill.style.width = '100%';
+          setTimeout(() => preEl.classList.add('done'), 320);
+        } else {
+          const s = String(v).padStart(2, '0');
+          preNum.textContent = s;
+          prePct.textContent = s + '%';
+          preFill.style.width = v + '%';
+        }
+      }, 36);
+    }
+    replayPreloader();
+
+    // ================= 2. 1080P+ HD 3D PARTICLE ENGINE =================
+    const canvas = document.getElementById('scene-canvas');
+    const ctx = canvas.getContext('2d');
+    const COUNT = 2800;
+
+    // Pre-render ultra-crisp radial glow sprites (pure white + cobalt blue) for 60fps HD bloom
+    function makeGlowSprite(inner, mid) {
+      const s = document.createElement('canvas');
+      s.width = 64; s.height = 64;
+      const g = s.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 1, 32, 32, 30);
+      grad.addColorStop(0, inner);
+      grad.addColorStop(0.28, mid);
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return s;
+    }
+    const spriteWhite = makeGlowSprite('rgba(255,255,255,1)', 'rgba(219,234,254,0.45)');
+    const spriteBlue = makeGlowSprite('rgba(191,219,254,0.95)', 'rgba(59,130,246,0.38)');
+
+    let W = 0, H = 0, DPR = 1;
+    function resizeScene() {
+      DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * DPR);
+      canvas.height = Math.round(H * DPR);
+      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
+    resizeScene();
+    window.addEventListener('resize', resizeScene);
+
+    // Parametric 3D Classical Human Bust + Cosmic Field (Target 0)
+    function genBustShape(i) {
+      if (i < 2200) {
+        // Head & shoulders anatomical point cloud
+        const u = Math.random() * Math.PI * 2;
+        const t = Math.random();
+        let x, y, z;
+        if (t < 0.68) {
+          // Cranium + Face
+          const phi = Math.acos(1 - 2 * Math.random());
+          const rx = 0.64 * (1 - 0.14 * Math.max(0, -Math.cos(phi))); // narrower jaw
+          const ry = 0.88;
+          const rz = 0.72;
+          x = rx * Math.sin(phi) * Math.cos(u);
+          y = -ry * Math.cos(phi) + 0.16;
+          z = rz * Math.sin(phi) * Math.sin(u);
+          // Subtle nose bridge & brow contour on front face (z > 0)
+          if (z > 0.25 && Math.abs(x) < 0.14 && y > -0.15 && y < 0.26) {
+            z += 0.14 * Math.cos((x / 0.14) * Math.PI * 0.5);
+          }
+          // Cheekbone / eye socket subtle sculpt
+          if (z > 0.3 && Math.abs(x) > 0.12 && Math.abs(x) < 0.36 && y > 0.05 && y < 0.26) {
+            z -= 0.07;
+          }
+        } else if (t < 0.82) {
+          // Neck
+          const ny = Math.random() * 0.42 - 0.88;
+          const r = 0.25 + (-ny - 0.46) * 0.08;
+          x = r * Math.cos(u);
+          y = ny;
+          z = r * Math.sin(u);
+        } else {
+          // Sculpted Shoulders & Chest
+          const sy = Math.random() * 0.45 - 1.32;
+          const spread = 0.45 + (-sy - 0.85) * 1.45;
+          x = spread * Math.cos(u);
+          y = sy;
+          z = spread * 0.48 * Math.sin(u);
+        }
+        return [x, y, z, z > 0.1 ? 1 : 0];
+      }
+      // Surrounding starry deep space dust
+      const r = 1.6 + Math.random() * 2.2;
+      const a = Math.random() * Math.PI * 2;
+      const b = (Math.random() - 0.5) * 2.4;
+      return [Math.cos(a) * r, b, Math.sin(a) * r, 0];
+    }
+
+    // Target 1: Dual Tilted Orbital Halo Rings (matching 00:05 in Reel!)
+    function genOrbitalShape(i) {
+      const a = (i / COUNT) * Math.PI * 2 * 11 + Math.random() * 0.08;
+      const ring = i % 3;
+      const rad = ring === 0 ? 1.45 : (ring === 1 ? 1.05 : 1.85);
+      const thickness = (Math.random() - 0.5) * 0.08;
+      let x = (rad + thickness) * Math.cos(a);
+      let z = (rad + thickness) * Math.sin(a);
+      let y = (Math.random() - 0.5) * 0.05;
+      // Tilt rings at dramatic angles
+      const tilt = ring === 0 ? 0.48 : (ring === 1 ? -0.52 : 0.18);
+      const y2 = y * Math.cos(tilt) - z * Math.sin(tilt);
+      const z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+      return [x, y2, z2, ring === 0 ? 1 : 0];
+    }
+
+    // Target 2: Carbon Torus Vortex
+    function genTorusShape(i) {
+      const u = (i / COUNT) * Math.PI * 2 * 17;
+      const v = Math.random() * Math.PI * 2;
+      const R = 1.25, r = 0.36;
+      const x = (R + r * Math.cos(v)) * Math.cos(u);
+      const y = r * Math.sin(v) * 1.2;
+      const z = (R + r * Math.cos(v)) * Math.sin(u);
+      return [x, y, z, v < Math.PI ? 1 : 0];
+    }
+
+    // Target 3: Geodesic Sphere
+    function genSphereShape(i) {
+      const phi = Math.acos(1 - 2 * ((i + 0.5) / COUNT));
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      const R = 1.32 + (Math.random() - 0.5) * 0.04;
+      return [R * Math.sin(phi) * Math.cos(theta), R * Math.cos(phi), R * Math.sin(phi) * Math.sin(theta), i % 4 === 0 ? 1 : 0];
+    }
+
+    // Target 4: Horizon Crown Arc
+    function genHorizonShape(i) {
+      const a = (Math.random() - 0.5) * Math.PI * 1.6;
+      const rad = 1.4 + (Math.random() - 0.5) * 0.55;
+      return [Math.sin(a) * rad, Math.cos(a) * 0.45 - 0.35, Math.cos(a) * rad * 0.6, Math.random() > 0.5 ? 1 : 0];
+    }
+
+    const shapes = [genBustShape, genOrbitalShape, genTorusShape, genSphereShape, genHorizonShape];
+    const particles = Array.from({ length: COUNT }, (_, i) => {
+      const s0 = genBustShape(i);
+      return {
+        x: s0[0], y: s0[1], z: s0[2],
+        tx: s0[0], ty: s0[1], tz: s0[2],
+        bright: s0[3],
+        size: 3.5 + Math.random() * 6.5,
+        phase: Math.random() * Math.PI * 2
+      };
+    });
+
+    function setTargetShape(shapeIdx) {
+      const gen = shapes[shapeIdx] || genBustShape;
+      for (let i = 0; i < COUNT; i++) {
+        const p = particles[i];
+        const t = gen(i);
+        p.tx = t[0]; p.ty = t[1]; p.tz = t[2]; p.bright = t[3];
+      }
+    }
+
+    let rotY = -0.22, rotX = 0.08, targetRotY = -0.22, targetRotX = 0.08;
+    let dragging = false, lastX = 0, lastY = 0, burst = 0, clock = 0;
+
+    canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+    window.addEventListener('pointerup', () => dragging = false);
+    window.addEventListener('pointermove', e => {
+      if (dragging) {
+        targetRotY += (e.clientX - lastX) * 0.008;
+        targetRotX = Math.max(-0.7, Math.min(0.7, targetRotX + (e.clientY - lastY) * 0.006));
+        lastX = e.clientX; lastY = e.clientY;
+      } else {
+        targetRotY = -0.22 + ((e.clientX / W) - 0.5) * 0.55;
+        targetRotX = 0.06 + ((e.clientY / H) - 0.5) * 0.25;
+      }
+    });
+
+    function morphBurst() { burst = 0.45; }
+
+    function renderScene() {
+      ctx.clearRect(0, 0, W, H);
+      burst *= 0.92;
+      rotY += (targetRotY - rotY) * 0.06 + 0.0018;
+      rotX += (targetRotX - rotX) * 0.06;
+
+      const cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+      const scale = Math.min(W, H) * (W < 768 ? 0.34 : 0.31);
+      const cyOffset = W < 768 ? H * 0.42 : H * 0.50;
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < COUNT; i++) {
+        const p = particles[i];
+        p.x += (p.tx - p.x) * 0.065;
+        p.y += (p.ty - p.y) * 0.065;
+        p.z += (p.tz - p.z) * 0.065;
+
+        const breathe = 1 + Math.sin(clock * 0.025 + p.phase) * 0.015 + burst;
+        const x0 = p.x * breathe, y0 = p.y * breathe, z0 = p.z * breathe;
+
+        const x1 = x0 * cosY - z0 * sinY;
+        const z1 = x0 * sinY + z0 * cosY;
+        const y2 = y0 * cosX - z1 * sinX;
+        const z2 = y0 * sinX + z1 * cosX;
+
+        const persp = 3.2 / (3.2 - z2);
+        if (persp <= 0.1) continue;
+
+        const sx = W * 0.5 + x1 * scale * persp;
+        const sy = cyOffset - y2 * scale * persp;
+        const sz = p.size * persp;
+
+        ctx.globalAlpha = Math.max(0.12, Math.min(0.95, (z2 + 1.4) * 0.42));
+        ctx.drawImage(p.bright ? spriteWhite : spriteBlue, sx - sz, sy - sz, sz * 2, sz * 2);
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1;
+
+      clock++;
+      requestAnimationFrame(renderScene);
+    }
+    renderScene();
+
+    // ================= 3. VIEW SWITCHING & MORPH TRIGGERS =================
+    const viewShapeMap = { hero: 0, orbital: 1, vault: 2, ecosystem: 3, access: 4 };
+    function switchView(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + id).classList.add('active');
+      document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === id));
+      setTargetShape(viewShapeMap[id] ?? 0);
+      morphBurst();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+    // ================= 4. 3D KEYCARD & CHECKOUT =================
+    const cardEl = document.getElementById('tilt-card');
+    cardEl.addEventListener('pointermove', e => {
+      const r = cardEl.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      cardEl.style.setProperty('--kx', (px * 100) + '%');
+      cardEl.style.setProperty('--ky', (py * 100) + '%');
+      cardEl.style.transform = `rotateX(${(py - 0.5) * -15}deg) rotateY(${(px - 0.5) * 18}deg)`;
+    });
+    cardEl.addEventListener('pointerleave', () => { cardEl.style.transform = 'rotateX(0) rotateY(0)'; });
+
+    document.querySelectorAll('#v6-tiers button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#v6-tiers button').forEach(x => x.classList.remove('pill-white'));
+      b.classList.add('pill-white');
+      document.getElementById('v6-card-name').textContent = b.dataset.n;
+      document.getElementById('v6-card-price').textContent = `$${b.dataset.p} / mo`;
+    }));
+
+    function openDemoModal() {
+      const mail = document.getElementById('v6-email').value.trim() || 'member@aether.studio';
+      const tier = document.getElementById('v6-card-name').textContent;
+      document.getElementById('modal-msg').textContent = `已模擬為 ${mail} 開通「${tier}」，正式版本將即時透過自動排程寄發專屬授權金鑰。`;
+      document.getElementById('demo-modal').classList.add('open');
+    }
+  </script>
+</body>
+</html>
