@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>PRISM TITANIUM // 05 — 暗黑稜鏡極致工業設計版</title>
+  <style>
+    :root {
+      --bg: #050508;
+      --surface: #0c0d12;
+      --silver: #eef2ff;
+      --muted: #8b92a5;
+      --prism: #a5b4fc;
+      --border: rgba(255, 255, 255, 0.11);
+      --font-sans: "Inter", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      --font-mono: "JetBrains Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg); color: var(--silver); font-family: var(--font-sans);
+      min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased;
+    }
+
+    /* Anodized Carbon + Subtle Iridescent Glow */
+    .prism-carbon {
+      background-color: #050508;
+      background-image:
+        radial-gradient(circle at 80% 10%, rgba(165, 180, 252, 0.08), transparent 48%),
+        linear-gradient(45deg, rgba(255,255,255,0.015) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.015) 75%),
+        linear-gradient(45deg, rgba(255,255,255,0.012) 25%, transparent 25%, transparent 75%, rgba(255,255,255,0.012) 75%);
+      background-size: 100% 100%, 6px 6px, 6px 6px;
+      background-position: 0 0, 0 0, 3px 3px;
+    }
+
+    .beo-card {
+      background:
+        linear-gradient(155deg, rgba(255,255,255,0.055) 0%, rgba(255,255,255,0.01) 42%, rgba(0,0,0,0.5) 100%),
+        var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.16), 0 24px 55px rgba(0,0,0,0.75);
+      overflow: hidden;
+    }
+    .pearl-text {
+      background: linear-gradient(180deg, #ffffff 0%, #e0e7ff 52%, #818cf8 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    /* ================= INTRO: 3D PRISM REFRACTION ================= */
+    #intro {
+      position: fixed; inset: 0; z-index: 9999;
+      background: #040406;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+    }
+    #intro.gone { opacity: 0; transform: scale(1.06); pointer-events: none; }
+    #intro-prism { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(5, 5, 8, 0.82); backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .nav-bar {
+      max-width: 1320px; margin: 0 auto; padding: 13px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    }
+    .nav-pills { display: flex; gap: 6px; }
+    .nav-pill {
+      background: transparent; border: 1px solid transparent; color: var(--muted);
+      padding: 8px 16px; border-radius: 999px; font-size: 12px; cursor: pointer; transition: 0.2s;
+    }
+    .nav-pill.active { background: rgba(165, 180, 252, 0.14); border-color: rgba(165, 180, 252, 0.35); color: #fff; }
+
+    .btn {
+      background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; padding: 10px 20px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-pearl {
+      background: linear-gradient(135deg, #ffffff, #c7d2fe);
+      color: #09090f; border: none;
+    }
+
+    .mobile-dock {
+      display: none; position: fixed; bottom: 14px; left: 14px; right: 14px; z-index: 150;
+      background: rgba(12, 13, 18, 0.92); backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+      padding: 6px; grid-template-columns: repeat(5, 1fr);
+    }
+    .dock-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 2px; border-radius: 999px; font-size: 11px; cursor: pointer;
+    }
+    .dock-btn.active { background: rgba(165, 180, 252, 0.18); color: #fff; font-weight: 600; }
+
+    @media (max-width: 900px) {
+      .nav-pills, .hide-sm { display: none; }
+      .mobile-dock { display: grid; }
+      body { padding-bottom: 84px; }
+      .nav-bar { padding: 12px 16px; }
+    }
+
+    main { max-width: 1320px; margin: 0 auto; padding: 34px 24px 64px; }
+    @media (max-width: 768px) { main { padding: 20px 16px 48px; } }
+
+    .view { display: none; animation: fadeIn 0.42s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+    .pad { padding: clamp(22px, 3.5vw, 36px); }
+    .eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.22em; color: var(--prism); text-transform: uppercase; }
+    .prism-stage {
+      width: 100%; height: 340px; border-radius: 18px;
+      background: radial-gradient(circle at center, #141624, #050508);
+      border: 1px solid rgba(255,255,255,0.08);
+      position: relative; overflow: hidden; cursor: grab;
+    }
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* Hardware Tuner Pills */
+    .tuner-group { margin-bottom: 20px; }
+    .tuner-opts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .t-opt {
+      padding: 10px 16px; border-radius: 12px; background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border); color: var(--muted); font-size: 13px; cursor: pointer;
+    }
+    .t-opt.active { background: rgba(165, 180, 252, 0.16); border-color: var(--prism); color: #fff; }
+
+    /* Device Mockup Frame */
+    .device-frame {
+      margin: 0 auto; border-radius: 24px; border: 2px solid rgba(255,255,255,0.2);
+      background: #07080c; padding: 22px; transition: max-width 0.35s ease;
+    }
+
+    footer {
+      max-width: 1320px; margin: 0 auto; padding: 24px;
+      border-top: 1px solid rgba(255,255,255,0.06); font-size: 12px; color: var(--muted);
+      display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+    }
+  </style>
+</head>
+<body class="prism-carbon">
+
+  <!-- INTRO -->
+  <div id="intro">
+    <canvas id="intro-prism"></canvas>
+    <div style="position:relative;z-index:2;text-align:center;padding:24px;">
+      <div class="eyebrow" style="margin-bottom:10px;">EDITION 05 // TITANIUM INDUSTRIAL DESIGN</div>
+      <h2 class="pearl-text" style="font-size:clamp(2rem,6vw,3.8rem);letter-spacing:0.2em;font-weight:700;">PRISM</h2>
+      <p style="font-size:12px;color:var(--muted);letter-spacing:0.24em;margin:10px 0 24px;">ANODIZED CARBON STRATEGY STUDIO</p>
+      <button class="btn" onclick="hideIntro()">ENTER STUDIO</button>
+    </div>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-bar">
+      <div class="pearl-text" style="font-weight:700;letter-spacing:0.18em;font-size:15px;">PRISM TITANIUM</div>
+      <nav class="nav-pills">
+        <button class="nav-pill active" data-tab="space">品牌空間</button>
+        <button class="nav-pill" data-tab="tuner">策略選配器</button>
+        <button class="nav-pill" data-tab="devices">跨裝置體驗</button>
+        <button class="nav-pill" data-tab="plans">訂閱方案</button>
+        <button class="nav-pill" data-tab="activate">即時開通</button>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <button class="btn" onclick="showIntro()">▶ 重播過場</button>
+        <a href="index.html" class="btn">◫ 總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: SPACE -->
+    <section id="tab-space" class="view active">
+      <div class="beo-card pad" style="margin-bottom:22px;">
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div class="eyebrow">TACTILE SOFTWARE CRAFT</div>
+            <h1 class="pearl-text" style="font-size:clamp(2.1rem,4.8vw,3.8rem);font-weight:700;line-height:1.1;margin:16px 0 20px;">
+              像精品音響般，<br>純淨且直覺。
+            </h1>
+            <p style="font-size:15px;color:var(--muted);line-height:1.85;margin-bottom:28px;">
+              將策略執行化繁為簡。透過直覺選配介面挑出最適合您生活節奏的自動化方案，讓電腦與手機完美協作。
+            </p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-pearl" onclick="goTab('tuner')">開始客製選配 →</button>
+              <button class="btn" onclick="goTab('devices')">預覽手機與桌面端</button>
+            </div>
+          </div>
+
+          <div class="prism-stage" id="prism-box">
+            <canvas id="prism-canvas"></canvas>
+            <div style="position:absolute;bottom:14px;left:16px;font-family:var(--font-mono);font-size:10px;letter-spacing:0.16em;color:var(--muted);">
+              DRAG OR TOUCH TO ROTATE TITANIUM PRISM
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HARDWARE STRATEGY TUNER -->
+    <section id="tab-tuner" class="view">
+      <div class="grid-2" style="align-items:center;">
+        <div class="beo-card pad">
+          <div class="eyebrow" style="margin-bottom:8px;">INTERACTIVE MATCHER</div>
+          <h2 class="pearl-text" style="font-size:1.85rem;margin-bottom:20px;">三步驟為您匹配專屬策略版本</h2>
+
+          <div class="tuner-group">
+            <div class="eyebrow">1. 您的生活與交易節奏</div>
+            <div class="tuner-opts" id="opt-pace">
+              <button class="t-opt active" data-val="波段從容">從容波段</button>
+              <button class="t-opt" data-val="日內均衡">日內均衡</button>
+              <button class="t-opt" data-val="積極突破">積極突破</button>
+            </div>
+          </div>
+
+          <div class="tuner-group">
+            <div class="eyebrow">2. 主要使用裝置</div>
+            <div class="tuner-opts" id="opt-dev">
+              <button class="t-opt active" data-val="MT5 桌面全自動">電腦全自動 (MT5)</button>
+              <button class="t-opt" data-val="TradingView + 手機通知">手機與雲端 (TV)</button>
+            </div>
+          </div>
+
+          <div class="tuner-group" style="margin-bottom:0;">
+            <div class="eyebrow">3. 風險偏好設定</div>
+            <div class="tuner-opts" id="opt-risk">
+              <button class="t-opt active" data-val="保守防禦模式">保守防禦</button>
+              <button class="t-opt" data-val="標準穩健模式">標準穩健</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="beo-card pad" style="background:linear-gradient(145deg,#131520,#08090d);border-color:rgba(165,180,252,0.32);">
+          <div class="eyebrow">RECOMMENDED CONFIGURATION</div>
+          <h3 class="pearl-text" style="font-size:2rem;margin:12px 0;" id="rec-name">PRISM HORIZON · 波段版</h3>
+          <p id="rec-desc" style="font-size:14px;color:var(--muted);line-height:1.8;margin-bottom:20px;">
+            已為您配置「波段從容 × MT5 桌面全自動 × 保守防禦模式」。適合日常工作繁忙、不希望被盤面打擾的用戶。
+          </p>
+          <button class="btn btn-pearl" style="width:100%;justify-content:center;" onclick="goTab('activate')">使用此推薦配置前往開通 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MULTI-DEVICE ECOSYSTEM -->
+    <section id="tab-devices" class="view">
+      <div class="beo-card pad">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:22px;">
+          <div>
+            <div class="eyebrow">OMNI-DEVICE ECOSYSTEM</div>
+            <h2 class="pearl-text" style="font-size:1.85rem;margin-top:6px;">切換預覽不同裝置的操作體驗</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="dev-btns">
+            <button class="btn btn-pearl" data-d="desktop">🖥 桌面主控端</button>
+            <button class="btn" data-d="mobile">📱 手機通知端</button>
+            <button class="btn" data-d="portal">🌐 會員授權後台</button>
+          </div>
+        </div>
+
+        <div class="device-frame" id="dev-frame" style="max-width:860px;">
+          <div class="eyebrow" id="dev-tag">DESKTOP // FULL AUTOMATION</div>
+          <h3 style="font-size:1.4rem;margin:10px 0 8px;" id="dev-title">24/5 桌面自動執行介面</h3>
+          <p id="dev-desc" style="font-size:13px;color:var(--muted);line-height:1.8;">
+            一鍵拖入策略檔與授權序號即可完成啟動，內建斷線自動重連與硬體防盜綁定，安靜運作於背景或雲端主機。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: PLANS -->
+    <section id="tab-plans" class="view">
+      <div class="grid-3">
+        <div class="beo-card pad">
+          <div class="eyebrow">CORE</div>
+          <h3 style="font-size:1.4rem;margin:10px 0;">ESSENTIAL</h3>
+          <div class="pearl-text" style="font-size:2rem;font-weight:700;margin-bottom:14px;">$129 / 月</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">單一策略授權 + 1 組帳號綁定 + Telegram 即時推播。</p>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="goTab('activate')">選擇 ESSENTIAL</button>
+        </div>
+        <div class="beo-card pad" style="border-color:rgba(165,180,252,0.45);">
+          <div class="eyebrow">POPULAR</div>
+          <h3 style="font-size:1.4rem;margin:10px 0;">PRISM PRO</h3>
+          <div class="pearl-text" style="font-size:2rem;font-weight:700;margin-bottom:14px;">$229 / 月</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">全系列策略解鎖 + 3 組帳號彈性換綁 + 優先版本更新。</p>
+          <button class="btn btn-pearl" style="width:100%;justify-content:center;" onclick="goTab('activate')">選擇 PRISM PRO</button>
+        </div>
+        <div class="beo-card pad">
+          <div class="eyebrow">FLEET</div>
+          <h3 style="font-size:1.4rem;margin:10px 0;">STUDIO</h3>
+          <div class="pearl-text" style="font-size:2rem;font-weight:700;margin-bottom:14px;">$399 / 月</div>
+          <p style="font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;">5 組帳號並行授權 + 專屬雲端通知群組與一對一安裝支援。</p>
+          <button class="btn" style="width:100%;justify-content:center;" onclick="goTab('activate')">選擇 STUDIO</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ACTIVATE -->
+    <section id="tab-activate" class="view">
+      <div class="beo-card pad" style="max-width:580px;margin:0 auto;">
+        <div class="eyebrow">INSTANT ACTIVATION</div>
+        <h2 class="pearl-text" style="font-size:1.8rem;margin:10px 0 16px;">體驗即時自動開通</h2>
+        <input id="v5-mail" type="email" placeholder="輸入接收授權碼的 Email"
+          style="width:100%;padding:13px;border-radius:12px;background:#050508;border:1px solid var(--border);color:#fff;margin-bottom:14px;" />
+        <button class="btn btn-pearl" style="width:100%;justify-content:center;padding:13px;" onclick="document.getElementById('v5-ok').textContent='✓ 模擬開通成功！測試授權碼與歡迎信已觸發。'">
+          模擬生成測試授權
+        </button>
+        <div id="v5-ok" style="margin-top:14px;font-size:13px;color:var(--prism);"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>© PRISM TITANIUM — EDITION 05</span>
+    <span>歷史表現僅供參考，本軟體僅提供程式授權與自動化工具服務，不構成任何投資建議。</span>
+  </footer>
+
+  <nav class="mobile-dock">
+    <button class="dock-btn active" data-tab="space">空間</button>
+    <button class="dock-btn" data-tab="tuner">選配</button>
+    <button class="dock-btn" data-tab="devices">裝置</button>
+    <button class="dock-btn" data-tab="plans">方案</button>
+    <button class="dock-btn" data-tab="activate">開通</button>
+  </nav>
+
+  <script>
+    const intro = document.getElementById('intro');
+    let pTimer = null;
+    function runIntroPrism() {
+      const c = document.getElementById('intro-prism');
+      const ctx = c.getContext('2d');
+      let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+      let a = 0, raf;
+      function draw() {
+        if (intro.classList.contains('gone')) { cancelAnimationFrame(raf); return; }
+        ctx.clearRect(0, 0, w, h);
+        ctx.save(); ctx.translate(w / 2, h / 2);
+        const r = Math.min(w, h) * 0.24;
+        const pts = [[0, -r], [r * 0.85, 0], [0, r], [-r * 0.85, 0]];
+        ctx.rotate(a);
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1]));
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(165, 180, 252, 0.35)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+        ctx.restore();
+        a += 0.025;
+        raf = requestAnimationFrame(draw);
+      }
+      draw();
+    }
+    function showIntro() { intro.classList.remove('gone'); runIntroPrism(); clearTimeout(pTimer); pTimer = setTimeout(hideIntro, 1750); }
+    function hideIntro() { clearTimeout(pTimer); intro.classList.add('gone'); }
+    showIntro();
+
+    function goTab(id) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      document.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(resizePrism, 50);
+    }
+    document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => goTab(b.dataset.tab)));
+
+    // 3D Octahedron Prism Canvas
+    const pc = document.getElementById('prism-canvas');
+    const pctx = pc.getContext('2d');
+    let rotY = 0.4, rotX = 0.3, drag = false, lx = 0, ly = 0;
+    function resizePrism() {
+      const box = document.getElementById('prism-box');
+      if (!box || !box.clientWidth) return;
+      const dpr = window.devicePixelRatio || 1;
+      pc.width = box.clientWidth * dpr; pc.height = box.clientHeight * dpr;
+      pctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    pc.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener('pointerup', () => drag = false);
+    window.addEventListener('pointermove', e => {
+      if (!drag) return;
+      rotY += (e.clientX - lx) * 0.01;
+      rotX += (e.clientY - ly) * 0.01;
+      lx = e.clientX; ly = e.clientY;
+    });
+    const verts = [[0,1.2,0],[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1.2,0]];
+    const edges = [[0,1],[0,2],[0,3],[0,4],[5,1],[5,2],[5,3],[5,4],[1,2],[2,3],[3,4],[4,1]];
+    function animPrism() {
+      const w = pc.clientWidth, h = pc.clientHeight;
+      if (w > 0) {
+        pctx.clearRect(0, 0, w, h);
+        if (!drag) rotY += 0.008;
+        const scale = Math.min(w, h) * 0.28;
+        const proj = verts.map(([x, y, z]) => {
+          const x1 = x * Math.cos(rotY) - z * Math.sin(rotY);
+          const z1 = x * Math.sin(rotY) + z * Math.cos(rotY);
+          const y2 = y * Math.cos(rotX) - z1 * Math.sin(rotX);
+          return [w / 2 + x1 * scale, h / 2 - y2 * scale];
+        });
+        pctx.strokeStyle = 'rgba(224, 231, 255, 0.72)';
+        pctx.lineWidth = 1.4;
+        edges.forEach(([i, j]) => {
+          pctx.beginPath(); pctx.moveTo(proj[i][0], proj[i][1]); pctx.lineTo(proj[j][0], proj[j][1]); pctx.stroke();
+        });
+      }
+      requestAnimationFrame(animPrism);
+    }
+    resizePrism(); animPrism();
+    window.addEventListener('resize', resizePrism);
+
+    // Strategy Matcher
+    const tuner = { pace: '波段從容', dev: 'MT5 桌面全自動', risk: '保守防禦模式' };
+    function updateRec() {
+      document.getElementById('rec-name').textContent = `PRISM ${tuner.pace === '波段從容' ? 'HORIZON' : (tuner.pace === '日內均衡' ? 'PULSE' : 'VELOCITY')}`;
+      document.getElementById('rec-desc').textContent = `已為您配置「${tuner.pace} × ${tuner.dev} × ${tuner.risk}」。安裝後即可依照此節奏全自動運行。`;
+    }
+    [['opt-pace', 'pace'], ['opt-dev', 'dev'], ['opt-risk', 'risk']].forEach(([gid, key]) => {
+      document.querySelectorAll(`#${gid} .t-opt`).forEach(btn => btn.addEventListener('click', () => {
+        document.querySelectorAll(`#${gid} .t-opt`).forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+        tuner[key] = btn.dataset.val;
+        updateRec();
+      }));
+    });
+
+    // Multi-Device Switcher
+    const devSpecs = {
+      desktop: { w: '860px', tag: 'DESKTOP // FULL AUTOMATION', title: '24/5 桌面自動執行介面', desc: '一鍵拖入策略檔與授權序號即可完成啟動，內建斷線自動重連與硬體防盜綁定，安靜運作於背景或雲端主機。' },
+      mobile: { w: '390px', tag: 'MOBILE // INSTANT ALERTS', title: '手機端即時推播與狀態檢視', desc: '每次進出場、移動鎖利或版本升級皆即時推播至 Telegram 與手機，出門在外也能一眼掌握運作狀況。' },
+      portal: { w: '680px', tag: 'WEB PORTAL // SELF-SERVICE', title: '會員自助換綁與續訂中心', desc: '隨時透過手機或電腦瀏覽器登入會員中心，自助解綁舊帳號、綁定新交易帳號或下載最新版檔案。' }
+    };
+    document.querySelectorAll('#dev-btns button').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('#dev-btns button').forEach(x => x.classList.remove('btn-pearl'));
+      b.classList.add('btn-pearl');
+      const s = devSpecs[b.dataset.d];
+      document.getElementById('dev-frame').style.maxWidth = s.w;
+      document.getElementById('dev-tag').textContent = s.tag;
+      document.getElementById('dev-title').textContent = s.title;
+      document.getElementById('dev-desc').textContent = s.desc;
+    }));
+  </script>
+</body>
+</html>
